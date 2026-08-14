@@ -493,16 +493,16 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
         d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     # 1 row of product
-    y_curr = 2052.7
+    y_curr = 2082.7  # Moved down by 30 pixels
     d.text((980 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
     draw_price(1978, y_curr, price_str, f_reg)
     draw_price(2458, y_curr, price_str, f_reg)
         
-    # Totals
-    draw_price(1134, 2828, netto_str, f_reg)
-    draw_price(1377, 2828, vat_str, f_reg)
-    draw_price(1634, 2828, price_str, f_reg)
-    draw_price(2383, 2781, price_str, f_bold)
+    # Totals (moved left by 10, down by 13)
+    draw_price(1124, 2841, netto_str, f_reg)
+    draw_price(1367, 2841, vat_str, f_reg)
+    draw_price(1624, 2841, price_str, f_reg)
+    draw_price(2373, 2794, price_str, f_bold)
     # Apply blur to text layer to simulate camera blur and ink bleeding
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
     
