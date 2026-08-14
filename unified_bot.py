@@ -478,8 +478,6 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     id_2 = str(random.randint(100000000, 999999999)) # 9 digits
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
     
-    # === ВРЕМЕННО ОТКЛЮЧЕНО ДЛЯ КАЛИБРОВКИ НОВОГО ТЕКСТА ===
-    '''
     d.text((806.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
@@ -525,7 +523,6 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     draw_price(1389, 2826, vat_str, f_reg)
     draw_price(1646, 2826, price_str, f_reg)
     draw_price(2388, 2779, price_str, f_bold)
-    '''
     # ========================================================
 
     # === НОВЫЙ ТЕКСТ СНИЗУ ДЛЯ НАСТРОЙКИ КООРДИНАТ ===
