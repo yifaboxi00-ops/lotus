@@ -25,6 +25,13 @@ POLAND_TZ = pytz.timezone("Europe/Warsaw")
  STATE_CHECK2_PRODUCT, STATE_CHECK2_PRICE, STATE_CHECK2_ADDRESS,
  STATE_CHECK3_PRODUCT, STATE_CHECK3_PRICE, STATE_CHECK3_ADDRESS) = range(13)
 
+# ==========================================
+# РУЧНАЯ КОРРЕКТИРОВКА СМЕЩЕНИЯ ДЛЯ ЧЕКОВ (Check1, Check2, Check3)
+# ==========================================
+GLOBAL_X_OFFSET = -30  # Отрицательное значение двигает текст влево, положительное - вправо
+GLOBAL_Y_OFFSET = 0    # Отрицательное значение двигает текст вверх, положительное - вниз
+# ==========================================
+
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -184,39 +191,6 @@ def auto_pick_text_color(
     b = int(np.clip(med_bgr[0], 0, 255))
     return (r, g, b)
 
-
-def os_safe_text(d, xy, text, font, **kwargs):
-    metrics_map = {
-        ('Merchant Copy.ttf', 40): (23, 4),
-        ('Merchant Copy.ttf', 28): (17, 3),
-        ('Merchant Copy.ttf', 68): (39, 7),
-        ('Merchant Copy.ttf', 46): (27, 5),
-        ('SF-Pro-Text-Regular.otf', 32): (31, 8),
-        ('SF-Pro-Display-Bold.otf', 36): (35, 9),
-        ('SF-Pro-Text-Regular.otf', 38): (37, 10),
-        ('SF-Pro-Display-Bold.otf', 42): (40, 11),
-    }
-    fpath = ""
-    try:
-        fpath = os.path.basename(font.path)
-    except:
-        pass
-    win_asc = metrics_map.get((fpath, getattr(font, 'size', 0)), font.getmetrics())[0]
-    
-    # Глобальное смещение по Y для всех чеков (подбирается визуально)
-    GLOBAL_Y_OFFSET = -15
-    
-    if kwargs.get('anchor') is None:
-        kwargs['anchor'] = 'ls'
-        xy = (xy[0], xy[1] + win_asc + GLOBAL_Y_OFFSET)
-    elif kwargs.get('anchor') == 'lt':
-        kwargs['anchor'] = 'ls'
-        xy = (xy[0], xy[1] + win_asc + GLOBAL_Y_OFFSET)
-    elif kwargs.get('anchor') == 'ls':
-        xy = (xy[0], xy[1] + GLOBAL_Y_OFFSET)
-        
-    d.text(xy, text, font=font, **kwargs)
-
 def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.3, stroke_width=0, letter_spacing=0, noise_strength=0.32, vertical_scale=1.0):
     """Рисует текст с поворотом на заданный угол с точным позиционированием и легким размытием."""
     import math
@@ -228,21 +202,7 @@ def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.
     else:
         text_width = sum(font.getlength(c) for c in text) + letter_spacing * (len(text) - 1)
         
-    try:
-        fpath = os.path.basename(font.path)
-    except:
-        fpath = ""
-    metrics_map = {
-        ('Merchant Copy.ttf', 40): (23, 4),
-        ('Merchant Copy.ttf', 28): (17, 3),
-        ('Merchant Copy.ttf', 68): (39, 7),
-        ('Merchant Copy.ttf', 46): (27, 5),
-        ('SF-Pro-Text-Regular.otf', 32): (31, 8),
-        ('SF-Pro-Display-Bold.otf', 36): (35, 9),
-        ('SF-Pro-Text-Regular.otf', 38): (37, 10),
-        ('SF-Pro-Display-Bold.otf', 42): (40, 11),
-    }
-    ascent, descent = metrics_map.get((fpath, getattr(font, 'size', 0)), font.getmetrics())
+    ascent, descent = font.getmetrics()
     text_height = ascent + descent
     
     W = math.ceil(text_width) + stroke_width * 2
@@ -254,13 +214,13 @@ def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.
     d = ImageDraw.Draw(txt_layer)
     
     if letter_spacing == 0:
-        os_safe_text(d, (stroke_width, stroke_width), text, font=font, fill=fill, anchor="lt", stroke_width=stroke_width, stroke_fill=fill)
+        d.text((stroke_width, stroke_width), text, font=font, fill=fill, anchor="lt", stroke_width=stroke_width, stroke_fill=fill)
     else:
         # anchor="ls" = left-baseline, чтобы точка не улетала наверх
         baseline_y = stroke_width + ascent
         current_x = stroke_width
         for char in text:
-            os_safe_text(d, (current_x, baseline_y), char, font=font, fill=fill, anchor="ls", stroke_width=stroke_width, stroke_fill=fill)
+            d.text((current_x, baseline_y), char, font=font, fill=fill, anchor="ls", stroke_width=stroke_width, stroke_fill=fill)
             current_x += font.getlength(char) + letter_spacing
     
     if blur_radius > 0:
@@ -423,10 +383,10 @@ async def generate_receipt(product: str, price_val: str) -> bytes:
     # Загружаем кастомный шрифт
     font_path = os.path.join(os.path.dirname(bg_path), "Merchant Copy.ttf")
     
-    f_prod = ImageFont.truetype(font_path, 40, layout_engine=ImageFont.Layout.BASIC)
-    f_price1 = ImageFont.truetype(font_path, 28, layout_engine=ImageFont.Layout.BASIC)
-    f22 = ImageFont.truetype(font_path, 68, layout_engine=ImageFont.Layout.BASIC)
-    f24b = ImageFont.truetype(font_path, 46, layout_engine=ImageFont.Layout.BASIC)
+    f_prod = ImageFont.truetype(font_path, 40)
+    f_price1 = ImageFont.truetype(font_path, 28)
+    f22 = ImageFont.truetype(font_path, 68)
+    f24b = ImageFont.truetype(font_path, 46)
 
     amount = format_price_int(price_val)
     amount_a = amount + "A"
@@ -498,8 +458,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     # Load fonts
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
-    f_reg = ImageFont.truetype(font_path_reg, 32, layout_engine=ImageFont.Layout.BASIC)
-    f_bold = ImageFont.truetype(font_path_bold, 36, layout_engine=ImageFont.Layout.BASIC)
+    f_reg = ImageFont.truetype(font_path_reg, 32)
+    f_bold = ImageFont.truetype(font_path_bold, 36)
     
     # Use pure black to match the text on the left ("1 1 3344556")
     text_color = (0, 0, 0, 216)
@@ -508,8 +468,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1560.0
     for line in addr_lines:
-        os_safe_text(d, (500, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        os_safe_text(d, (1620, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((500 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1620 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 43.3
         
     # Process prices
@@ -530,11 +490,11 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
         base_w = d.textlength("499,00 zł", font=font)
         w = d.textlength(text, font=font)
         # Shift left if wider, shift right if narrower
-        os_safe_text(d, (x - (w - base_w), y), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     # 1 row of product
     y_curr = 2052.7
-    os_safe_text(d, (980, y_curr), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((980 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
     draw_price(1978, y_curr, price_str, f_reg)
     draw_price(2458, y_curr, price_str, f_reg)
         
@@ -671,16 +631,16 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
-    f_reg = ImageFont.truetype(font_path_reg, 38, layout_engine=ImageFont.Layout.BASIC)
-    f_bold = ImageFont.truetype(font_path_bold, 42, layout_engine=ImageFont.Layout.BASIC)
+    f_reg = ImageFont.truetype(font_path_reg, 38)
+    f_bold = ImageFont.truetype(font_path_bold, 42)
     
     text_color = (0, 0, 0, 216)
     
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1426.7
     for line in addr_lines:
-        os_safe_text(d, (276.7, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        os_safe_text(d, (1573.3, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((276.7 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1573.3 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 53.3
         
     try:
@@ -698,10 +658,10 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     def draw_price(x, y, text, font):
         base_w = d.textlength("499,00 zł", font=font)
         w = d.textlength(text, font=font)
-        os_safe_text(d, (x - (w - base_w), y), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     y_curr = 2003.7
-    os_safe_text(d, (833.3, y_curr), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((833.3 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
     draw_price(1991.3, y_curr - 3.0, price_str, f_reg)
     draw_price(2538.0, y_curr - 3.0, price_str, f_reg)
         
@@ -783,14 +743,14 @@ async def generate_check3(product: str, price: str, address: str) -> bytes:
     
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
-    f_reg = ImageFont.truetype(font_path_reg, 38, layout_engine=ImageFont.Layout.BASIC)
-    f_bold = ImageFont.truetype(font_path_bold, 42, layout_engine=ImageFont.Layout.BASIC)
+    f_reg = ImageFont.truetype(font_path_reg, 38)
+    f_bold = ImageFont.truetype(font_path_bold, 42)
     
     text_color = (0, 0, 0, 216)
     
     def draw_rot(x, y, text, font, r):
         y += 7.0
-        _draw_rotated_text(txt_layer, text, (x, y), font, text_color, r, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+        _draw_rotated_text(txt_layer, text, (x + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), font, text_color, r, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
 
     def draw_price_rot(x, y, text, font, r):
         base_w = d.textlength("499,00 zł", font=font)
