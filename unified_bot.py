@@ -203,12 +203,17 @@ def os_safe_text(d, xy, text, font, **kwargs):
         pass
     win_asc = metrics_map.get((fpath, getattr(font, 'size', 0)), font.getmetrics())[0]
     
+    # Глобальное смещение по Y для всех чеков (подбирается визуально)
+    GLOBAL_Y_OFFSET = -15
+    
     if kwargs.get('anchor') is None:
         kwargs['anchor'] = 'ls'
-        xy = (xy[0], xy[1] + win_asc)
+        xy = (xy[0], xy[1] + win_asc + GLOBAL_Y_OFFSET)
     elif kwargs.get('anchor') == 'lt':
         kwargs['anchor'] = 'ls'
-        xy = (xy[0], xy[1] + win_asc)
+        xy = (xy[0], xy[1] + win_asc + GLOBAL_Y_OFFSET)
+    elif kwargs.get('anchor') == 'ls':
+        xy = (xy[0], xy[1] + GLOBAL_Y_OFFSET)
         
     d.text(xy, text, font=font, **kwargs)
 
