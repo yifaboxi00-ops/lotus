@@ -478,6 +478,8 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     id_2 = str(random.randint(100000000, 999999999)) # 9 digits
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
     
+    # === ВРЕМЕННО ОТКЛЮЧЕНО ДЛЯ КАЛИБРОВКИ НОВОГО ТЕКСТА ===
+    '''
     d.text((806.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
@@ -523,6 +525,25 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     draw_price(1389, 2826, vat_str, f_reg)
     draw_price(1646, 2826, price_str, f_reg)
     draw_price(2388, 2779, price_str, f_bold)
+    '''
+    # ========================================================
+
+    # === НОВЫЙ ТЕКСТ СНИЗУ ДЛЯ НАСТРОЙКИ КООРДИНАТ ===
+    bottom_lines = [
+        "Prosimy pamiętać, że w przypadku przesyłek częściowych otrzymają Państwo oddzielną fakturę e-mail dla każdej wysłanej paczki.",
+        "Dlatego mogą Państwo otrzymać kilka faktur dotyczących jednego zamówienia.",
+        "Punkt czasowy wystawienia faktury odpowiada dacie faktury."
+    ]
+    
+    # Меняй эти координаты для настройки
+    start_x = 530.0 
+    start_y = 3000.0
+    line_spacing = 40.0
+    
+    for i, line in enumerate(bottom_lines):
+        d.text((start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    # =================================================
+
     # Apply blur to text layer to simulate camera blur and ink bleeding
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
     
