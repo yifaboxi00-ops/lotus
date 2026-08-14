@@ -449,8 +449,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     d = ImageDraw.Draw(txt_layer)
     
     # Load fonts
-    font_path_bold = "arialbd.ttf"
-    font_path_reg = "arial.ttf"
+    font_path_bold = "SF-Pro-Display-Bold.otf"
+    font_path_reg = "SF-Pro-Text-Regular.otf"
     f_reg = ImageFont.truetype(font_path_reg, 32)
     f_bold = ImageFont.truetype(font_path_bold, 36)
     
@@ -622,8 +622,8 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
     d = ImageDraw.Draw(txt_layer)
     
-    font_path_bold = "arialbd.ttf"
-    font_path_reg = "arial.ttf"
+    font_path_bold = "SF-Pro-Display-Bold.otf"
+    font_path_reg = "SF-Pro-Text-Regular.otf"
     f_reg = ImageFont.truetype(font_path_reg, 38)
     f_bold = ImageFont.truetype(font_path_bold, 42)
     
@@ -734,8 +734,8 @@ async def generate_check3(product: str, price: str, address: str) -> bytes:
     txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
     d = ImageDraw.Draw(txt_layer)
     
-    font_path_bold = "arialbd.ttf"
-    font_path_reg = "arial.ttf"
+    font_path_bold = "SF-Pro-Display-Bold.otf"
+    font_path_reg = "SF-Pro-Text-Regular.otf"
     f_reg = ImageFont.truetype(font_path_reg, 38)
     f_bold = ImageFont.truetype(font_path_bold, 42)
     
