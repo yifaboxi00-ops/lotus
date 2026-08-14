@@ -376,10 +376,10 @@ async def generate_receipt(product: str, price_val: str) -> bytes:
     # Загружаем кастомный шрифт
     font_path = os.path.join(os.path.dirname(bg_path), "Merchant Copy.ttf")
     
-    f_prod = ImageFont.truetype(font_path, 40)
-    f_price1 = ImageFont.truetype(font_path, 28)
-    f22 = ImageFont.truetype(font_path, 68)
-    f24b = ImageFont.truetype(font_path, 46)
+    f_prod = ImageFont.truetype(font_path, 40, layout_engine=ImageFont.LAYOUT_BASIC)
+    f_price1 = ImageFont.truetype(font_path, 28, layout_engine=ImageFont.LAYOUT_BASIC)
+    f22 = ImageFont.truetype(font_path, 68, layout_engine=ImageFont.LAYOUT_BASIC)
+    f24b = ImageFont.truetype(font_path, 46, layout_engine=ImageFont.LAYOUT_BASIC)
 
     amount = format_price_int(price_val)
     amount_a = amount + "A"
@@ -451,8 +451,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     # Load fonts
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
-    f_reg = ImageFont.truetype(font_path_reg, 32)
-    f_bold = ImageFont.truetype(font_path_bold, 36)
+    f_reg = ImageFont.truetype(font_path_reg, 32, layout_engine=ImageFont.LAYOUT_BASIC)
+    f_bold = ImageFont.truetype(font_path_bold, 36, layout_engine=ImageFont.LAYOUT_BASIC)
     
     # Use pure black to match the text on the left ("1 1 3344556")
     text_color = (0, 0, 0, 216)
@@ -624,8 +624,8 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
-    f_reg = ImageFont.truetype(font_path_reg, 38)
-    f_bold = ImageFont.truetype(font_path_bold, 42)
+    f_reg = ImageFont.truetype(font_path_reg, 38, layout_engine=ImageFont.LAYOUT_BASIC)
+    f_bold = ImageFont.truetype(font_path_bold, 42, layout_engine=ImageFont.LAYOUT_BASIC)
     
     text_color = (0, 0, 0, 216)
     
@@ -736,8 +736,8 @@ async def generate_check3(product: str, price: str, address: str) -> bytes:
     
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
-    f_reg = ImageFont.truetype(font_path_reg, 38)
-    f_bold = ImageFont.truetype(font_path_bold, 42)
+    f_reg = ImageFont.truetype(font_path_reg, 38, layout_engine=ImageFont.LAYOUT_BASIC)
+    f_bold = ImageFont.truetype(font_path_bold, 42, layout_engine=ImageFont.LAYOUT_BASIC)
     
     text_color = (0, 0, 0, 216)
     
