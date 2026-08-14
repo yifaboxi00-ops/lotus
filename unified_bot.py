@@ -885,12 +885,12 @@ async def generate_check3(product: str, price: str, address: str, order_date: st
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
     id_4 = str(random.randint(1000000, 9999999)) # 7 digits
 
-    _draw_rotated_text(txt_layer, order_date, (650.0 + GLOBAL_X_OFFSET, 1246.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, delivery_date, (1970.0 + GLOBAL_X_OFFSET, 1226.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, id_1, (2106.7 + GLOBAL_X_OFFSET, 1033.3 + GLOBAL_Y_OFFSET), f_bold_51, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, id_2, (730.0 + GLOBAL_X_OFFSET, 1166.7 + GLOBAL_Y_OFFSET), f_bold_50, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, id_3, (2273.3 + GLOBAL_X_OFFSET, 3486.7 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, id_4, (586.7 + GLOBAL_X_OFFSET, 2040.0 + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, order_date, (680.0 + GLOBAL_X_OFFSET, 1246.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, delivery_date, (2000.0 + GLOBAL_X_OFFSET, 1226.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_1, (2106.7 + GLOBAL_X_OFFSET, 1043.3 + GLOBAL_Y_OFFSET), f_bold_51, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_2, (760.0 + GLOBAL_X_OFFSET, 1176.7 + GLOBAL_Y_OFFSET), f_bold_50, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_3, (2273.3 + GLOBAL_X_OFFSET, 3496.7 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_4, (586.7 + GLOBAL_X_OFFSET, 2050.0 + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
 
     def draw_rot(x, y, text, font, r):
         y += 7.0
@@ -937,7 +937,7 @@ async def generate_check3(product: str, price: str, address: str, order_date: st
     ]
     
     # Начальные координаты для текста снизу, можно будет подстроить позже
-    start_x = 350.0 
+    start_x = 420.0 
     start_y = 3150.0
     line_spacing = 40.0
     
