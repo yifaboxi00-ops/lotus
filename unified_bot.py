@@ -184,6 +184,34 @@ def auto_pick_text_color(
     b = int(np.clip(med_bgr[0], 0, 255))
     return (r, g, b)
 
+
+def os_safe_text(d, xy, text, font, **kwargs):
+    metrics_map = {
+        ('Merchant Copy.ttf', 40): (23, 4),
+        ('Merchant Copy.ttf', 28): (17, 3),
+        ('Merchant Copy.ttf', 68): (39, 7),
+        ('Merchant Copy.ttf', 46): (27, 5),
+        ('SF-Pro-Text-Regular.otf', 32): (31, 8),
+        ('SF-Pro-Display-Bold.otf', 36): (35, 9),
+        ('SF-Pro-Text-Regular.otf', 38): (37, 10),
+        ('SF-Pro-Display-Bold.otf', 42): (40, 11),
+    }
+    fpath = ""
+    try:
+        fpath = os.path.basename(font.path)
+    except:
+        pass
+    win_asc = metrics_map.get((fpath, getattr(font, 'size', 0)), font.getmetrics())[0]
+    
+    if kwargs.get('anchor') is None:
+        kwargs['anchor'] = 'ls'
+        xy = (xy[0], xy[1] + win_asc)
+    elif kwargs.get('anchor') == 'lt':
+        kwargs['anchor'] = 'ls'
+        xy = (xy[0], xy[1] + win_asc)
+        
+    d.text(xy, text, font=font, **kwargs)
+
 def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.3, stroke_width=0, letter_spacing=0, noise_strength=0.32, vertical_scale=1.0):
     """Рисует текст с поворотом на заданный угол с точным позиционированием и легким размытием."""
     import math
@@ -195,7 +223,21 @@ def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.
     else:
         text_width = sum(font.getlength(c) for c in text) + letter_spacing * (len(text) - 1)
         
-    ascent, descent = font.getmetrics()
+    try:
+        fpath = os.path.basename(font.path)
+    except:
+        fpath = ""
+    metrics_map = {
+        ('Merchant Copy.ttf', 40): (23, 4),
+        ('Merchant Copy.ttf', 28): (17, 3),
+        ('Merchant Copy.ttf', 68): (39, 7),
+        ('Merchant Copy.ttf', 46): (27, 5),
+        ('SF-Pro-Text-Regular.otf', 32): (31, 8),
+        ('SF-Pro-Display-Bold.otf', 36): (35, 9),
+        ('SF-Pro-Text-Regular.otf', 38): (37, 10),
+        ('SF-Pro-Display-Bold.otf', 42): (40, 11),
+    }
+    ascent, descent = metrics_map.get((fpath, getattr(font, 'size', 0)), font.getmetrics())
     text_height = ascent + descent
     
     W = math.ceil(text_width) + stroke_width * 2
@@ -207,13 +249,13 @@ def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.
     d = ImageDraw.Draw(txt_layer)
     
     if letter_spacing == 0:
-        d.text((stroke_width, stroke_width), text, font=font, fill=fill, anchor="lt", stroke_width=stroke_width, stroke_fill=fill)
+        os_safe_text(d, (stroke_width, stroke_width), text, font=font, fill=fill, anchor="lt", stroke_width=stroke_width, stroke_fill=fill)
     else:
         # anchor="ls" = left-baseline, чтобы точка не улетала наверх
         baseline_y = stroke_width + ascent
         current_x = stroke_width
         for char in text:
-            d.text((current_x, baseline_y), char, font=font, fill=fill, anchor="ls", stroke_width=stroke_width, stroke_fill=fill)
+            os_safe_text(d, (current_x, baseline_y), char, font=font, fill=fill, anchor="ls", stroke_width=stroke_width, stroke_fill=fill)
             current_x += font.getlength(char) + letter_spacing
     
     if blur_radius > 0:
@@ -461,8 +503,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1560.0
     for line in addr_lines:
-        d.text((500, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        d.text((1620, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        os_safe_text(d, (500, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        os_safe_text(d, (1620, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 43.3
         
     # Process prices
@@ -483,11 +525,11 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
         base_w = d.textlength("499,00 zł", font=font)
         w = d.textlength(text, font=font)
         # Shift left if wider, shift right if narrower
-        d.text((x - (w - base_w), y), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        os_safe_text(d, (x - (w - base_w), y), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     # 1 row of product
     y_curr = 2052.7
-    d.text((980, y_curr), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    os_safe_text(d, (980, y_curr), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
     draw_price(1978, y_curr, price_str, f_reg)
     draw_price(2458, y_curr, price_str, f_reg)
         
@@ -632,8 +674,8 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1426.7
     for line in addr_lines:
-        d.text((276.7, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        d.text((1573.3, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        os_safe_text(d, (276.7, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        os_safe_text(d, (1573.3, y_invoice), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 53.3
         
     try:
@@ -651,10 +693,10 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     def draw_price(x, y, text, font):
         base_w = d.textlength("499,00 zł", font=font)
         w = d.textlength(text, font=font)
-        d.text((x - (w - base_w), y), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        os_safe_text(d, (x - (w - base_w), y), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     y_curr = 2003.7
-    d.text((833.3, y_curr), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    os_safe_text(d, (833.3, y_curr), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
     draw_price(1991.3, y_curr - 3.0, price_str, f_reg)
     draw_price(2538.0, y_curr - 3.0, price_str, f_reg)
         
