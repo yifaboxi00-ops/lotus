@@ -460,10 +460,12 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     # Load fonts
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
+    font_path_semi = "SF-Pro-Display-Semibold.otf"
+    
     f_reg = ImageFont.truetype(font_path_reg, 32)
     f_bold = ImageFont.truetype(font_path_bold, 36)
     
-    f_reg_26 = ImageFont.truetype(font_path_reg, 26)
+    f_date = ImageFont.truetype(font_path_semi, 26)
     f_bold_51 = ImageFont.truetype(font_path_bold, 48)
     f_bold_50 = ImageFont.truetype(font_path_bold, 47)
     f_bold_46 = ImageFont.truetype(font_path_bold, 43)
@@ -476,8 +478,8 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     id_2 = str(random.randint(100000000, 999999999)) # 9 digits
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
     
-    d.text((806.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_reg_26, fill=text_color, stroke_width=1, stroke_fill=text_color)
-    d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_reg_26, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((806.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((883.3 + GLOBAL_X_OFFSET, 1273.3 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((2176.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
