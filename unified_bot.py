@@ -22,8 +22,9 @@ POLAND_TZ = pytz.timezone("Europe/Warsaw")
 (STATE_NOTE_NAME, STATE_NOTE_ACCOUNT, 
  STATE_RECEIPT_PRODUCT, STATE_RECEIPT_PRICE,
  STATE_CHECK1_PRODUCT, STATE_CHECK1_PRICE, STATE_CHECK1_ADDRESS,
+ STATE_CHECK1_ORDER_DATE, STATE_CHECK1_DELIVERY_DATE,
  STATE_CHECK2_PRODUCT, STATE_CHECK2_PRICE, STATE_CHECK2_ADDRESS,
- STATE_CHECK3_PRODUCT, STATE_CHECK3_PRICE, STATE_CHECK3_ADDRESS) = range(13)
+ STATE_CHECK3_PRODUCT, STATE_CHECK3_PRICE, STATE_CHECK3_ADDRESS) = range(15)
 
 # ==========================================
 # РУЧНАЯ КОРРЕКТИРОВКА СМЕЩЕНИЯ ДЛЯ ЧЕКОВ (Check1, Check2, Check3)
@@ -448,8 +449,9 @@ async def generate_receipt(product: str, price_val: str) -> bytes:
     img.save(buf, format='JPEG', quality=95)
     return buf.getvalue()
 
-async def generate_check1(product: str, price: str, address: str) -> bytes:
+async def generate_check1(product: str, price: str, address: str, order_date: str, delivery_date: str) -> bytes:
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    import random
     
     img = Image.open('check1-remove.jpg').convert('RGBA')
     txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
@@ -461,8 +463,24 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     f_reg = ImageFont.truetype(font_path_reg, 32)
     f_bold = ImageFont.truetype(font_path_bold, 36)
     
+    f_reg_26 = ImageFont.truetype(font_path_reg, 26)
+    f_bold_51 = ImageFont.truetype(font_path_bold, 51)
+    f_bold_50 = ImageFont.truetype(font_path_bold, 50)
+    f_bold_46 = ImageFont.truetype(font_path_bold, 46)
+    
     # Use pure black to match the text on the left ("1 1 3344556")
     text_color = (0, 0, 0, 216)
+    
+    # New IDs and Dates
+    id_1 = str(random.randint(10000000, 99999999)) # 8 digits
+    id_2 = str(random.randint(100000000, 999999999)) # 9 digits
+    id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    
+    d.text((776.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_reg_26, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1943.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_reg_26, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((853.3 + GLOBAL_X_OFFSET, 1273.3 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((2176.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
     # Process address
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
@@ -606,13 +624,25 @@ async def check1_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     return STATE_CHECK1_ADDRESS
 
 async def check1_get_address(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    address = update.message.text.strip()
+    context.user_data["chk1_address"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату заказа (например, 23.09.2023):")
+    return STATE_CHECK1_ORDER_DATE
+
+async def check1_get_order_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk1_order_date"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату высылки/фактуры (например, 25.09.2023):")
+    return STATE_CHECK1_DELIVERY_DATE
+
+async def check1_get_delivery_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    delivery_date = update.message.text.strip()
+    order_date = context.user_data.get("chk1_order_date")
+    address = context.user_data.get("chk1_address")
     price = context.user_data.get("chk1_price")
     product = context.user_data.get("chk1_product")
     
     msg = await update.message.reply_text("⏳ Генерирую Чек 1 (A4)...")
     try:
-        image_bytes = await generate_check1(product, price, address)
+        image_bytes = await generate_check1(product, price, address, order_date, delivery_date)
         await update.message.reply_photo(photo=image_bytes, caption=f"✅ Готово!\nТовар: {product}\nЦена: {price} zł")
         await msg.delete()
     except Exception as e:
@@ -813,6 +843,8 @@ def main():
             STATE_CHECK1_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_product)],
             STATE_CHECK1_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_price)],
             STATE_CHECK1_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_address)],
+            STATE_CHECK1_ORDER_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_order_date)],
+            STATE_CHECK1_DELIVERY_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_delivery_date)],
             STATE_CHECK2_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_product)],
             STATE_CHECK2_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_price)],
             STATE_CHECK2_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_address)],
