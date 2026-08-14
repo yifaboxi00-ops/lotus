@@ -543,7 +543,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     line_spacing = 40.0
     
     for i, line in enumerate(bottom_lines):
-        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg, text_color, -0.7, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     # =================================================
 
     # Apply blur to text layer to simulate camera blur and ink bleeding
