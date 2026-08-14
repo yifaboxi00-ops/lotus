@@ -687,7 +687,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     
     f_reg = ImageFont.truetype(font_path_reg, 38)
     f_bold = ImageFont.truetype(font_path_bold, 42)
-    f_date = ImageFont.truetype(font_path_semi, 26)
+    f_date = ImageFont.truetype(font_path_semi, 28)
     f_bold_51 = ImageFont.truetype(font_path_bold, 48)
     f_bold_50 = ImageFont.truetype(font_path_bold, 47)
     f_bold_46 = ImageFont.truetype(font_path_bold, 43)
@@ -698,6 +698,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     id_1 = str(random.randint(10000000, 99999999)) # 8 digits
     id_2 = str(random.randint(100000000, 999999999)) # 9 digits
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    id_4 = str(random.randint(1000000, 9999999)) # 7 digits
     
     d.text((623.3 + GLOBAL_X_OFFSET, 1190.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1973.3 + GLOBAL_X_OFFSET, 1193.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
@@ -706,6 +707,8 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     
     # id_3 с вращением -0.2
     _draw_rotated_text(txt_layer, id_3, (2203.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    # id_4 ВРЕМЕННО не отрисовываем в боте, ждем координаты с editor.html
     # ======================================
     
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
@@ -751,7 +754,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     
     # Координаты для настройки текста снизу
     start_x = 306.7 
-    start_y = 3000.0
+    start_y = 3060.0
     line_spacing = 40.0
     
     for i, line in enumerate(bottom_lines):
