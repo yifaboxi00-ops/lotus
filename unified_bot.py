@@ -24,7 +24,8 @@ POLAND_TZ = pytz.timezone("Europe/Warsaw")
  STATE_CHECK1_PRODUCT, STATE_CHECK1_PRICE, STATE_CHECK1_ADDRESS,
  STATE_CHECK1_ORDER_DATE, STATE_CHECK1_DELIVERY_DATE,
  STATE_CHECK2_PRODUCT, STATE_CHECK2_PRICE, STATE_CHECK2_ADDRESS,
- STATE_CHECK3_PRODUCT, STATE_CHECK3_PRICE, STATE_CHECK3_ADDRESS) = range(15)
+ STATE_CHECK2_ORDER_DATE, STATE_CHECK2_DELIVERY_DATE,
+ STATE_CHECK3_PRODUCT, STATE_CHECK3_PRICE, STATE_CHECK3_ADDRESS) = range(17)
 
 # ==========================================
 # РУЧНАЯ КОРРЕКТИРОВКА СМЕЩЕНИЯ ДЛЯ ЧЕКОВ (Check1, Check2, Check3)
@@ -672,8 +673,9 @@ async def check1_get_delivery_date(update: Update, context: ContextTypes.DEFAULT
     await start(update, context)
     return ConversationHandler.END
 
-async def generate_check2(product: str, price: str, address: str) -> bytes:
+async def generate_check2(product: str, price: str, address: str, order_date: str, delivery_date: str) -> bytes:
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    import random
     
     img = Image.open('check2-remove.jpg').convert('RGBA')
     txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
@@ -681,10 +683,30 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     
     font_path_bold = "SF-Pro-Display-Bold.otf"
     font_path_reg = "SF-Pro-Text-Regular.otf"
+    font_path_semi = "SF-Pro-Display-Semibold.otf"
+    
     f_reg = ImageFont.truetype(font_path_reg, 38)
     f_bold = ImageFont.truetype(font_path_bold, 42)
+    f_date = ImageFont.truetype(font_path_semi, 26)
+    f_bold_51 = ImageFont.truetype(font_path_bold, 48)
+    f_bold_50 = ImageFont.truetype(font_path_bold, 47)
+    f_bold_46 = ImageFont.truetype(font_path_bold, 43)
     
     text_color = (0, 0, 0, 216)
+    
+    # === ID и ДАТЫ (Новые координаты) ===
+    id_1 = str(random.randint(10000000, 99999999)) # 8 digits
+    id_2 = str(random.randint(100000000, 999999999)) # 9 digits
+    id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    
+    d.text((593.3 + GLOBAL_X_OFFSET, 1190.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1943.3 + GLOBAL_X_OFFSET, 1193.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((2046.7 + GLOBAL_X_OFFSET, 996.7 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((680.0 + GLOBAL_X_OFFSET, 1106.7 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    
+    # id_3 с вращением -0.2
+    _draw_rotated_text(txt_layer, id_3, (2203.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    # ======================================
     
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1426.7
@@ -720,6 +742,7 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     draw_price(1593.7, 2866.7, price_str, f_reg)
     draw_price(2450.0, 2823.3, price_str, f_bold)
     
+    
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
     img = Image.alpha_composite(img, txt_layer).convert('RGB')
     
@@ -740,13 +763,25 @@ async def check2_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -
     return STATE_CHECK2_ADDRESS
 
 async def check2_get_address(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    address = update.message.text.strip()
+    context.user_data["chk2_address"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату заказа (например, 23.09.2023):")
+    return STATE_CHECK2_ORDER_DATE
+
+async def check2_get_order_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk2_order_date"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату высылки/фактуры (например, 25.09.2023):")
+    return STATE_CHECK2_DELIVERY_DATE
+
+async def check2_get_delivery_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    delivery_date = update.message.text.strip()
+    order_date = context.user_data.get("chk2_order_date")
+    address = context.user_data.get("chk2_address")
     price = context.user_data.get("chk2_price")
     product = context.user_data.get("chk2_product")
     
     msg = await update.message.reply_text("⏳ Генерирую Чек 2...")
     try:
-        image_bytes = await generate_check2(product, price, address)
+        image_bytes = await generate_check2(product, price, address, order_date, delivery_date)
         await update.message.reply_photo(photo=image_bytes, caption=f"✅ Готово!\nТовар: {product}\nЦена: {price} zł")
         await msg.delete()
     except Exception as e:
@@ -868,6 +903,8 @@ def main():
             STATE_CHECK2_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_product)],
             STATE_CHECK2_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_price)],
             STATE_CHECK2_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_address)],
+            STATE_CHECK2_ORDER_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_order_date)],
+            STATE_CHECK2_DELIVERY_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_delivery_date)],
             STATE_CHECK3_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_product)],
             STATE_CHECK3_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_price)],
             STATE_CHECK3_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_address)],
