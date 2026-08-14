@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Редактор Чека 3</title>
+<title>Редактор Чека 1 (Новые поля)</title>
 <style>
   body { 
       background: #1e1e1e; color: #fff; font-family: sans-serif; 
@@ -25,7 +25,7 @@
   #canvas {
       position: absolute; top: 0; left: 0;
       width: 3024px; height: 4032px;
-      background: url('check3-remove.jpg') no-repeat;
+      background: url('check1.jpg') no-repeat;
       background-size: 100% 100%;
       box-shadow: 0 0 20px rgba(0,0,0,0.8);
       transform-origin: top left;
@@ -119,28 +119,13 @@
 </div>
 
 <script>
-// Элементы для чека 1 (без скидочных цен)
+// Элементы для чека 1 (новые поля)
 const items = [
-    // Адреса
-    { id: 'address_invoice_1', text: 'Media Markt', size: 30, weight: 'normal', x: 500, y: 1100, r: 0 },
-    { id: 'address_invoice_2', text: 'Mmarkt 40', size: 30, weight: 'normal', x: 500, y: 1140, r: 0 },
-    { id: 'address_invoice_3', text: '11105 Berlin', size: 30, weight: 'normal', x: 500, y: 1180, r: 0 },
-    
-    { id: 'address_delivery_1', text: 'Media Markt', size: 30, weight: 'normal', x: 1600, y: 1100, r: 0 },
-    { id: 'address_delivery_2', text: 'Mmarkt 40', size: 30, weight: 'normal', x: 1600, y: 1140, r: 0 },
-    { id: 'address_delivery_3', text: '11105 Berlin', size: 30, weight: 'normal', x: 1600, y: 1180, r: 0 },
-
-    // Строка 1
-    { id: 'product_1', text: 'Apple AirPods Max', size: 30, weight: 'normal', x: 970, y: 2060, r: 0 },
-    { id: 'price_unit_1', text: '599,00 zł', size: 30, weight: 'normal', x: 1900, y: 2060, r: 0 },
-    { id: 'price_total_1', text: '499,00 zł', size: 30, weight: 'normal', x: 2450, y: 2060, r: 0 },
-
-
-    // Итоги
-    { id: 'suma_netto', text: '419,33 zł', size: 30, weight: 'normal', x: 1100, y: 2800, r: 0 },
-    { id: 'kwota_vat', text: '79,67 zł', size: 30, weight: 'normal', x: 1350, y: 2800, r: 0 },
-    { id: 'suma_brutto', text: '499,00 zł', size: 30, weight: 'normal', x: 1600, y: 2800, r: 0 },
-    { id: 'laczna_kwota', text: '499,00 zł', size: 30, weight: 'bold', x: 2350, y: 2800, r: 0 }
+    { id: 'order_date', text: '23.09.2023', size: 30, weight: 'normal', x: 500, y: 1100, r: 0 },
+    { id: 'delivery_date', text: '25.09.2023', size: 30, weight: 'normal', x: 1600, y: 1100, r: 0 },
+    { id: 'id_1', text: '70534343200', size: 30, weight: 'bold', x: 500, y: 1000, r: 0 },
+    { id: 'id_2', text: '81436889530', size: 30, weight: 'bold', x: 1600, y: 1000, r: 0 },
+    { id: 'id_3', text: '04401493000', size: 30, weight: 'bold', x: 2000, y: 900, r: 0 }
 ];
 
 const canvasWrapper = document.getElementById('canvas-wrapper');
