@@ -485,7 +485,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((883.3 + GLOBAL_X_OFFSET, 1273.3 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
-    d.text((2176.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((2196.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
     # id_4 с вращением 0.6
     _draw_rotated_text(txt_layer, id_4, (750.0 + GLOBAL_X_OFFSET, 2060.0 + GLOBAL_Y_OFFSET), f_reg, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
@@ -712,7 +712,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     d.text((710.0 + GLOBAL_X_OFFSET, 1106.7 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
     # id_3 с вращением -0.2
-    _draw_rotated_text(txt_layer, id_3, (2203.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_3, (2223.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # id_4 (7 цифр, шрифт как у товара)
     d.text((556.7 + GLOBAL_X_OFFSET, 2003.3 + GLOBAL_Y_OFFSET), id_4, font=f_reg_32, fill=text_color, stroke_width=1, stroke_fill=text_color)
@@ -885,12 +885,12 @@ async def generate_check3(product: str, price: str, address: str, order_date: st
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
     id_4 = str(random.randint(1000000, 9999999)) # 7 digits
 
-    _draw_rotated_text(txt_layer, order_date, (680.0 + GLOBAL_X_OFFSET, 1256.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, delivery_date, (2000.0 + GLOBAL_X_OFFSET, 1236.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, order_date, (680.0 + GLOBAL_X_OFFSET, 1252.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, delivery_date, (2000.0 + GLOBAL_X_OFFSET, 1232.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     _draw_rotated_text(txt_layer, id_1, (2106.7 + GLOBAL_X_OFFSET, 1043.3 + GLOBAL_Y_OFFSET), f_bold_51, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     _draw_rotated_text(txt_layer, id_2, (760.0 + GLOBAL_X_OFFSET, 1176.7 + GLOBAL_Y_OFFSET), f_bold_50, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, id_3, (2273.3 + GLOBAL_X_OFFSET, 3496.7 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
-    _draw_rotated_text(txt_layer, id_4, (606.7 + GLOBAL_X_OFFSET, 2050.0 + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_3, (2293.3 + GLOBAL_X_OFFSET, 3496.7 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_4, (616.7 + GLOBAL_X_OFFSET, 2050.0 + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
 
     def draw_rot(x, y, text, font, r):
         y += 7.0
