@@ -761,13 +761,13 @@ async def generate_check3(product: str, price: str, address: str) -> bytes:
     while len(lines) < 3:
         lines.append("")
         
-    draw_rot(343.3, 1480.0, lines[0], f_reg, -0.8)
-    draw_rot(343.3, 1526.7, lines[1], f_reg, -1.0)
-    draw_rot(343.3, 1573.3, lines[2], f_reg, -0.8)
+    draw_rot(373.3, 1480.0, lines[0], f_reg, -0.8)
+    draw_rot(373.3, 1526.7, lines[1], f_reg, -1.0)
+    draw_rot(373.3, 1573.3, lines[2], f_reg, -0.8)
     
-    draw_rot(1610.0, 1460.0, lines[0], f_reg, -0.6)
-    draw_rot(1610.0, 1503.3, lines[1], f_reg, -0.4)
-    draw_rot(1606.7, 1546.7, lines[2], f_reg, -0.8)
+    draw_rot(1640.0, 1460.0, lines[0], f_reg, -0.6)
+    draw_rot(1640.0, 1503.3, lines[1], f_reg, -0.4)
+    draw_rot(1636.7, 1546.7, lines[2], f_reg, -0.8)
     
     price_val = float(price.replace(',', '.').replace(' ', ''))
     price_str = f"{price_val:.2f}".replace('.', ',') + " zł"
@@ -776,13 +776,13 @@ async def generate_check3(product: str, price: str, address: str) -> bytes:
     netto_str = f"{netto:.2f}".replace('.', ',') + " zł"
     vat_str = f"{vat:.2f}".replace('.', ',') + " zł"
     
-    draw_rot(890.0, 2033.3, product, f_reg, -0.8)
-    draw_price_rot(2020.0, 2020.0, price_str, f_reg, -1.2)
-    draw_price_rot(2553.3, 2010.0, price_str, f_reg, -1.2)
+    draw_rot(900.0, 2033.3, product, f_reg, -0.8)
+    draw_price_rot(2030.0, 2020.0, price_str, f_reg, -1.2)
+    draw_price_rot(2563.3, 2010.0, price_str, f_reg, -1.2)
         
-    draw_price_rot(1083.3, 2890.0, netto_str, f_reg, -0.8)
-    draw_price_rot(1363.0, 2886.7, vat_str, f_reg, -0.8)
-    draw_price_rot(1641.3, 2883.3, price_str, f_reg, -0.8)
+    draw_price_rot(1090.3, 2890.0, netto_str, f_reg, -0.8)
+    draw_price_rot(1370.0, 2886.7, vat_str, f_reg, -0.8)
+    draw_price_rot(1648.3, 2883.3, price_str, f_reg, -0.8)
     draw_price_rot(2470.0, 2836.7, price_str, f_bold, -1.6)
     
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
