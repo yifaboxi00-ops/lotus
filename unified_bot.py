@@ -742,7 +742,22 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     draw_price(1593.7, 2866.7, price_str, f_reg)
     draw_price(2450.0, 2823.3, price_str, f_bold)
     
+    # === НОВЫЙ ТЕКСТ СНИЗУ ===
+    bottom_lines = [
+        "Prosimy pamiętać, że w przypadku przesyłek częściowych otrzymają Państwo oddzielną fakturę e-mail dla każdej wysłanej paczki.",
+        "Dlatego mogą Państwo otrzymać kilka faktur dotyczących jednego zamówienia.",
+        "Punkt czasowy wystawienia faktury odpowiada dacie faktury."
+    ]
     
+    # Координаты для настройки текста снизу
+    start_x = 306.7 
+    start_y = 3000.0
+    line_spacing = 40.0
+    
+    for i, line in enumerate(bottom_lines):
+        d.text((start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    # =================================================
+
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
     img = Image.alpha_composite(img, txt_layer).convert('RGB')
     
