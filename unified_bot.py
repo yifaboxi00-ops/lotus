@@ -468,8 +468,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1560.0
     for line in addr_lines:
-        d.text((525 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        d.text((1645 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((535 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1655 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 43.3
         
     # Process prices
@@ -498,11 +498,11 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     draw_price(1991, y_curr, price_str, f_reg)
     draw_price(2471, y_curr, price_str, f_reg)
         
-    # Totals (moved left by 10, down by 13)
-    draw_price(1124, 2841, netto_str, f_reg)
-    draw_price(1367, 2841, vat_str, f_reg)
-    draw_price(1624, 2841, price_str, f_reg)
-    draw_price(2373, 2794, price_str, f_bold)
+    # Totals (moved right by 15, up by 15)
+    draw_price(1139, 2826, netto_str, f_reg)
+    draw_price(1382, 2826, vat_str, f_reg)
+    draw_price(1639, 2826, price_str, f_reg)
+    draw_price(2388, 2779, price_str, f_bold)
     # Apply blur to text layer to simulate camera blur and ink bleeding
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
     
