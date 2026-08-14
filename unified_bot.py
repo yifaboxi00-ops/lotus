@@ -710,7 +710,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     _draw_rotated_text(txt_layer, id_3, (2203.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # id_4 (7 цифр, шрифт как у товара)
-    d.text((526.7 + GLOBAL_X_OFFSET, 2003.3 + GLOBAL_Y_OFFSET), id_4, font=f_reg_32, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((546.7 + GLOBAL_X_OFFSET, 2003.3 + GLOBAL_Y_OFFSET), id_4, font=f_reg_32, fill=text_color, stroke_width=1, stroke_fill=text_color)
     # ======================================
     
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
@@ -760,7 +760,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     line_spacing = 40.0
     
     for i, line in enumerate(bottom_lines):
-        d.text((start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg, text_color, -0.3, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     # =================================================
 
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
