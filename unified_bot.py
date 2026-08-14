@@ -639,8 +639,8 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1426.7
     for line in addr_lines:
-        d.text((276.7 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        d.text((1573.3 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((296.7 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1593.3 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 53.3
         
     try:
@@ -660,14 +660,14 @@ async def generate_check2(product: str, price: str, address: str) -> bytes:
         w = d.textlength(text, font=font)
         d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
-    y_curr = 2003.7
+    y_curr = 1998.7  # Moved UP by 5
     d.text((833.3 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
     draw_price(1991.3, y_curr - 3.0, price_str, f_reg)
     draw_price(2538.0, y_curr - 3.0, price_str, f_reg)
         
-    draw_price(1025.0, 2866.7, netto_str, f_reg)
-    draw_price(1305.0, 2866.7, vat_str, f_reg)
-    draw_price(1586.7, 2866.7, price_str, f_reg)
+    draw_price(1032.0, 2866.7, netto_str, f_reg)
+    draw_price(1312.0, 2866.7, vat_str, f_reg)
+    draw_price(1593.7, 2866.7, price_str, f_reg)
     draw_price(2450.0, 2823.3, price_str, f_bold)
     
     txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
