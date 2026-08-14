@@ -706,8 +706,8 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
     id_4 = str(random.randint(1000000, 9999999)) # 7 digits
     
-    d.text((623.3 + GLOBAL_X_OFFSET, 1190.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
-    d.text((1973.3 + GLOBAL_X_OFFSET, 1193.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((623.3 + GLOBAL_X_OFFSET, 1187.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1973.3 + GLOBAL_X_OFFSET, 1190.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((2046.7 + GLOBAL_X_OFFSET, 996.7 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((710.0 + GLOBAL_X_OFFSET, 1106.7 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
