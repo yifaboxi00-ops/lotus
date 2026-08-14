@@ -493,10 +493,10 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
         d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     # 1 row of product
-    y_curr = 2082.7  # Moved down by 30 pixels
-    d.text((980 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-    draw_price(1978, y_curr, price_str, f_reg)
-    draw_price(2458, y_curr, price_str, f_reg)
+    y_curr = 2067.7  # Adjusted UP by 15
+    d.text((985 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    draw_price(1983, y_curr, price_str, f_reg)
+    draw_price(2463, y_curr, price_str, f_reg)
         
     # Totals (moved left by 10, down by 13)
     draw_price(1124, 2841, netto_str, f_reg)
