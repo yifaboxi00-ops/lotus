@@ -534,7 +534,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     ]
     
     # Меняй эти координаты для настройки
-    start_x = 530.0 
+    start_x = 555.0 
     start_y = 3000.0
     line_spacing = 40.0
     
@@ -755,8 +755,8 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     ]
     
     # Координаты для настройки текста снизу
-    start_x = 306.7 
-    start_y = 3060.0
+    start_x = 331.7 
+    start_y = 3130.0
     line_spacing = 40.0
     
     for i, line in enumerate(bottom_lines):
