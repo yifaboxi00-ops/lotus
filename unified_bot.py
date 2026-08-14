@@ -487,7 +487,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     d.text((2176.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
     # id_4 с вращением 0.6
-    _draw_rotated_text(txt_layer, id_4, (710.0 + GLOBAL_X_OFFSET, 2060.0 + GLOBAL_Y_OFFSET), f_reg, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_4, (750.0 + GLOBAL_X_OFFSET, 2060.0 + GLOBAL_Y_OFFSET), f_reg, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # Process address
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
@@ -543,7 +543,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     line_spacing = 40.0
     
     for i, line in enumerate(bottom_lines):
-        d.text((start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg, text_color, -0.7, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     # =================================================
 
     # Apply blur to text layer to simulate camera blur and ink bleeding
