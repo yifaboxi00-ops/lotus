@@ -478,12 +478,16 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     id_1 = str(random.randint(10000000, 99999999)) # 8 digits
     id_2 = str(random.randint(100000000, 999999999)) # 9 digits
     id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    id_4 = str(random.randint(1000000, 9999999)) # 7 digits
     
     d.text((806.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((883.3 + GLOBAL_X_OFFSET, 1273.3 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
     d.text((2176.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    
+    # id_4 с вращением 0.6
+    _draw_rotated_text(txt_layer, id_4, (710.0 + GLOBAL_X_OFFSET, 2060.0 + GLOBAL_Y_OFFSET), f_reg, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # Process address
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
@@ -534,8 +538,8 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     ]
     
     # Меняй эти координаты для настройки
-    start_x = 555.0 
-    start_y = 3000.0
+    start_x = 530.0 
+    start_y = 3040.0
     line_spacing = 40.0
     
     for i, line in enumerate(bottom_lines):
