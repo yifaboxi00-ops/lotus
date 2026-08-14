@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Редактор Чека 3</title>
+<style>
+  body { 
+      background: #1e1e1e; color: #fff; font-family: sans-serif; 
+      display: flex; height: 100vh; margin: 0; padding: 0; overflow: hidden;
+  }
+  #sidebar {
+      width: 350px; background: #2a2a2a; padding: 20px; box-sizing: border-box;
+      display: flex; flex-direction: column; z-index: 10;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+      overflow-y: auto;
+  }
+  #main-area {
+      flex: 1; overflow: auto; padding: 40px; position: relative;
+      background: #111;
+  }
+  #canvas-wrapper {
+      position: relative;
+      width: 907px; height: 1209px; /* 3024 * 0.3, 4032 * 0.3 */
+  }
+  #canvas {
+      position: absolute; top: 0; left: 0;
+      width: 3024px; height: 4032px;
+      background: url('check3-remove.jpg') no-repeat;
+      background-size: 100% 100%;
+      box-shadow: 0 0 20px rgba(0,0,0,0.8);
+      transform-origin: top left;
+      transform: scale(0.3);
+  }
+  .drag-text {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      color: rgba(0, 0, 0, 0.9);
+      font-family: Arial, Helvetica, sans-serif;
+      white-space: pre;
+      border: 1px solid transparent; 
+  }
+  .drag-text:active { cursor: grabbing; }
+  .drag-text:hover { border: 1px dashed rgba(0,0,0,0.5); z-index: 999; }
+  
+  .control-group { margin-bottom: 15px; }
+  button { padding: 12px; background: #0078d7; color: white; border: none; cursor: pointer; border-radius: 4px; width: 100%; font-size: 16px;}
+  button:hover { background: #005a9e; }
+  textarea { width: 100%; height: 250px; background: #1e1e1e; color: #0f0; border: 1px solid #555; padding: 10px; font-family: monospace; box-sizing: border-box; margin-top: 10px;}
+  
+  input[type=range] { width: 100%; margin-top: 5px; cursor: ew-resize; }
+  
+  .snap-line {
+      position: absolute;
+      background: #00ffff;
+      z-index: 9999;
+      pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h2>Редактор Чека 3</h2>
+    <p>1. Перетаскивайте текст (встроено прилипание к другим).<br>2. Крутите колесико мыши для наклона.<br>3. Выберите текст, чтобы изменить размер.</p>
+    
+    <div class="control-group" style="background:#333; padding:10px; border-radius:5px;">
+        <label><b>Масштаб картинки:</b> <span id="zoom-val">30%</span></label>
+        <input type="range" id="zoom-slider" min="0.1" max="1" step="0.05" value="0.3">
+    </div>
+    
+    <div class="control-group" style="background:#444; padding:10px; border-radius:5px;">
+        Активный элемент: <b id="active-info" style="color:yellow;">Ничего</b>
+    </div>
+
+    <div class="control-group" style="background:#555; padding:10px; border-radius:5px;">
+        <label><b>Размер шрифта:</b> <span id="size-val">30px</span></label>
+        <input type="range" id="size-slider" min="10" max="100" step="1" value="30">
+    </div>
+    
+    <div class="control-group" style="background:#666; padding:10px; border-radius:5px;">
+        <label><input type="checkbox" id="snap-toggle"> <b>Включить прилипание (сетку)</b></label>
+    </div>
+    
+    <div class="control-group" style="background:#777; padding:10px; border-radius:5px;">
+        <label><b>Цвет текста:</b></label>
+        <input type="color" id="color-picker" value="#000000">
+        
+        <label style="display:block; margin-top:10px;"><b>Непрозрачность (Alpha 0-255):</b> <span id="alpha-val">255</span></label>
+        <input type="range" id="alpha-slider" min="0" max="255" step="1" value="255">
+        
+        <label style="display:block; margin-top:10px;"><b>Размытие (Потертость):</b> <span id="blur-val">0.7px</span></label>
+        <input type="range" id="blur-slider" min="0" max="5" step="0.1" value="0.7">
+        
+        <label style="display:block; margin-top:10px;"><b>Жирность шрифта:</b> <span id="weight-val">400</span></label>
+        <input type="range" id="weight-slider" min="100" max="900" step="100" value="400">
+        
+        <label style="display:block; margin-top:10px;"><b>Утолщение (Обводка):</b> <span id="stroke-val">0px</span></label>
+        <input type="range" id="stroke-slider" min="0" max="3" step="0.1" value="0">
+    </div>
+    
+    <div class="control-group" style="background:#888; padding:10px; border-radius:5px;">
+        <label><b>Направляющие линии:</b></label>
+        <button style="margin-top:5px;" onclick="addGuideLine(true)">+ Вертикальная</button>
+        <button style="margin-top:5px;" onclick="addGuideLine(false)">+ Горизонтальная</button>
+        <div style="font-size:12px; margin-top:5px;">(Двойной клик по линии чтобы удалить)</div>
+    </div>
+    
+    <div class="control-group">
+        <button onclick="exportJSON()">Получить координаты и размеры</button>
+    </div>
+    <textarea id="output" placeholder="JSON появится здесь..."></textarea>
+</div>
+
+<div id="main-area">
+    <div id="canvas-wrapper">
+        <div id="canvas"></div>
+    </div>
+</div>
+
+<script>
+// Элементы для чека 1 (без скидочных цен)
+const items = [
+    // Адреса
+    { id: 'address_invoice_1', text: 'Media Markt', size: 30, weight: 'normal', x: 500, y: 1100, r: 0 },
+    { id: 'address_invoice_2', text: 'Mmarkt 40', size: 30, weight: 'normal', x: 500, y: 1140, r: 0 },
+    { id: 'address_invoice_3', text: '11105 Berlin', size: 30, weight: 'normal', x: 500, y: 1180, r: 0 },
+    
+    { id: 'address_delivery_1', text: 'Media Markt', size: 30, weight: 'normal', x: 1600, y: 1100, r: 0 },
+    { id: 'address_delivery_2', text: 'Mmarkt 40', size: 30, weight: 'normal', x: 1600, y: 1140, r: 0 },
+    { id: 'address_delivery_3', text: '11105 Berlin', size: 30, weight: 'normal', x: 1600, y: 1180, r: 0 },
+
+    // Строка 1
+    { id: 'product_1', text: 'Apple AirPods Max', size: 30, weight: 'normal', x: 970, y: 2060, r: 0 },
+    { id: 'price_unit_1', text: '599,00 zł', size: 30, weight: 'normal', x: 1900, y: 2060, r: 0 },
+    { id: 'price_total_1', text: '499,00 zł', size: 30, weight: 'normal', x: 2450, y: 2060, r: 0 },
+
+
+    // Итоги
+    { id: 'suma_netto', text: '419,33 zł', size: 30, weight: 'normal', x: 1100, y: 2800, r: 0 },
+    { id: 'kwota_vat', text: '79,67 zł', size: 30, weight: 'normal', x: 1350, y: 2800, r: 0 },
+    { id: 'suma_brutto', text: '499,00 zł', size: 30, weight: 'normal', x: 1600, y: 2800, r: 0 },
+    { id: 'laczna_kwota', text: '499,00 zł', size: 30, weight: 'bold', x: 2350, y: 2800, r: 0 }
+];
+
+const canvasWrapper = document.getElementById('canvas-wrapper');
+const canvas = document.getElementById('canvas');
+const zoomSlider = document.getElementById('zoom-slider');
+const zoomVal = document.getElementById('zoom-val');
+const sizeSlider = document.getElementById('size-slider');
+const sizeVal = document.getElementById('size-val');
+const snapToggle = document.getElementById('snap-toggle');
+
+let currentScale = 0.3;
+let activeEl = null;
+let snapLines = [];
+
+function addGuideLine(isVertical) {
+    const el = document.createElement('div');
+    el.className = 'guide-line';
+    el.style.position = 'absolute';
+    el.style.backgroundColor = '#ff00ff';
+    el.style.zIndex = '900';
+    if (isVertical) {
+        el.style.width = '3px';
+        el.style.height = '100%';
+        el.style.left = '1500px';
+        el.style.top = '0px';
+        el.style.cursor = 'col-resize';
+    } else {
+        el.style.height = '3px';
+        el.style.width = '100%';
+        el.style.top = '2000px';
+        el.style.left = '0px';
+        el.style.cursor = 'row-resize';
+    }
+    canvas.appendChild(el);
+    
+    el.onmousedown = function(e) {
+        if(e.button !== 0) return; 
+        e.stopPropagation();
+        
+        let startX = e.clientX;
+        let startY = e.clientY;
+        let startLeft = parseFloat(el.style.left) || 0;
+        let startTop = parseFloat(el.style.top) || 0;
+        
+        document.onmousemove = function(e) {
+            let dx = (e.clientX - startX) / currentScale;
+            let dy = (e.clientY - startY) / currentScale;
+            
+            if (isVertical) {
+                el.style.left = (startLeft + dx) + 'px';
+            } else {
+                el.style.top = (startTop + dy) + 'px';
+            }
+        };
+        
+        document.onmouseup = function() {
+            document.onmousemove = null;
+            document.onmouseup = null;
+        };
+    };
+    
+    el.ondblclick = function() {
+        el.remove();
+    };
+}
+
+function clearSnapLines() {
+    snapLines.forEach(l => l.remove());
+    snapLines = [];
+}
+
+function drawSnapLine(x, y, isVertical) {
+    const line = document.createElement('div');
+    line.className = 'snap-line';
+    if (isVertical) {
+        line.style.left = x + 'px';
+        line.style.top = '0';
+        line.style.width = '1px';
+        line.style.height = '100%';
+    } else {
+        line.style.left = '0';
+        line.style.top = y + 'px';
+        line.style.width = '100%';
+        line.style.height = '1px';
+    }
+    canvas.appendChild(line);
+    snapLines.push(line);
+}
+
+// Умный зум
+zoomSlider.addEventListener('input', (e) => {
+    currentScale = parseFloat(e.target.value);
+    zoomVal.innerText = Math.round(currentScale * 100) + '%';
+    canvas.style.transform = `scale(${currentScale})`;
+    canvasWrapper.style.width = (3024 * currentScale) + 'px';
+    canvasWrapper.style.height = (4032 * currentScale) + 'px';
+});
+
+// Изменение размера шрифта
+sizeSlider.addEventListener('input', (e) => {
+    if (activeEl) {
+        const newSize = e.target.value;
+        activeEl.style.fontSize = newSize + 'px';
+        sizeVal.innerText = newSize + 'px';
+    }
+});
+
+items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'drag-text';
+    el.id = item.id;
+    el.textContent = item.text;
+    el.style.fontSize = item.size + 'px';
+    el.style.fontWeight = item.weight;
+    el.dataset.r = item.r;
+    
+    updateEl(el, item.x, item.y, item.r);
+    canvas.appendChild(el);
+    
+    el.onmousedown = function(e) {
+        if(e.button !== 0) return; 
+        
+        activeEl = el;
+        document.getElementById('active-info').innerText = el.id;
+        
+        // Обновляем ползунок размера
+        let currentSize = parseInt(el.style.fontSize) || 30;
+        sizeSlider.value = currentSize;
+        sizeVal.innerText = currentSize + 'px';
+        
+        let startX = e.clientX;
+        let startY = e.clientY;
+        let startLeft = parseFloat(el.style.left);
+        let startTop = parseFloat(el.style.top);
+        
+        document.onmousemove = function(e) {
+            let dx = (e.clientX - startX) / currentScale;
+            let dy = (e.clientY - startY) / currentScale;
+            
+            let newX = startLeft + dx;
+            let newY = startTop + dy;
+            
+            clearSnapLines();
+            
+            if (snapToggle.checked) {
+                let snappedX = false;
+                let snappedY = false;
+                const SNAP_DIST = 10; // Расстояние для прилипания
+                
+                // Проверка всех элементов для прилипания
+                const others = document.querySelectorAll('.drag-text');
+                for(let other of others) {
+                    if (other === el) continue;
+                    let ox = parseFloat(other.style.left);
+                    let oy = parseFloat(other.style.top);
+                    
+                    if (!snappedX && Math.abs(newX - ox) < SNAP_DIST) {
+                        newX = ox;
+                        snappedX = true;
+                        drawSnapLine(ox, 0, true);
+                    }
+                    
+                    if (!snappedY && Math.abs(newY - oy) < SNAP_DIST) {
+                        newY = oy;
+                        snappedY = true;
+                        drawSnapLine(0, oy, false);
+                    }
+                }
+                
+                // Прилипание к направляющим
+                const guides = document.querySelectorAll('.guide-line');
+                for(let guide of guides) {
+                    if (guide.style.width === '3px') { // вертикальная
+                        let ox = parseFloat(guide.style.left);
+                        if (!snappedX && Math.abs(newX - ox) < SNAP_DIST) {
+                            newX = ox;
+                            snappedX = true;
+                        }
+                    } else { // горизонтальная
+                        let oy = parseFloat(guide.style.top);
+                        if (!snappedY && Math.abs(newY - oy) < SNAP_DIST) {
+                            newY = oy;
+                            snappedY = true;
+                        }
+                    }
+                }
+            }
+
+            updateEl(el, newX, newY, parseFloat(el.dataset.r));
+        };
+        
+        document.onmouseup = function() {
+            clearSnapLines();
+            document.onmousemove = null;
+            document.onmouseup = null;
+        };
+    };
+    
+    // Вращение
+    el.onwheel = function(e) {
+        e.preventDefault();
+        let r = parseFloat(el.dataset.r);
+        r += (e.deltaY > 0 ? 0.2 : -0.2);
+        el.dataset.r = r;
+        updateEl(el, parseFloat(el.style.left), parseFloat(el.style.top), r);
+    };
+});
+
+function updateEl(el, x, y, r) {
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.transform = `rotate(${r}deg)`;
+}
+
+const colorPicker = document.getElementById('color-picker');
+const alphaSlider = document.getElementById('alpha-slider');
+const alphaVal = document.getElementById('alpha-val');
+const blurSlider = document.getElementById('blur-slider');
+const blurVal = document.getElementById('blur-val');
+const weightSlider = document.getElementById('weight-slider');
+const weightVal = document.getElementById('weight-val');
+const strokeSlider = document.getElementById('stroke-slider');
+const strokeVal = document.getElementById('stroke-val');
+
+function hexToRgb(hex) {
+    let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? {
+        r: parseInt(result[1], 16),
+        g: parseInt(result[2], 16),
+        b: parseInt(result[3], 16)
+    } : null;
+}
+
+function updateGlobalStyle() {
+    const hex = colorPicker.value;
+    const rgb = hexToRgb(hex);
+    const alpha = alphaSlider.value;
+    const blur = blurSlider.value;
+    const weight = weightSlider.value;
+    const stroke = strokeSlider.value;
+    
+    alphaVal.innerText = alpha;
+    blurVal.innerText = blur + 'px';
+    weightVal.innerText = weight;
+    strokeVal.innerText = stroke + 'px';
+    
+    const rgbaString = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha / 255})`;
+    
+    document.querySelectorAll('.drag-text').forEach(el => {
+        el.style.color = rgbaString;
+        el.style.filter = `blur(${blur}px)`;
+        el.style.fontWeight = weight;
+        el.style.webkitTextStroke = `${stroke}px ${rgbaString}`;
+    });
+}
+
+colorPicker.addEventListener('input', updateGlobalStyle);
+alphaSlider.addEventListener('input', updateGlobalStyle);
+blurSlider.addEventListener('input', updateGlobalStyle);
+weightSlider.addEventListener('input', updateGlobalStyle);
+strokeSlider.addEventListener('input', updateGlobalStyle);
+
+// Применяем начальные значения
+setTimeout(updateGlobalStyle, 100);
+
+function exportJSON() {
+    let result = {
+        globalSettings: {
+            colorHex: colorPicker.value,
+            colorRGB: hexToRgb(colorPicker.value),
+            alpha: parseInt(alphaSlider.value),
+            blur: parseFloat(blurSlider.value),
+            fontWeight: parseInt(weightSlider.value),
+            strokeWidth: parseFloat(strokeSlider.value)
+        },
+        items: {}
+    };
+    document.querySelectorAll('.drag-text').forEach(el => {
+        result.items[el.id] = {
+            x: parseFloat(el.style.left).toFixed(1),
+            y: parseFloat(el.style.top).toFixed(1),
+            r: parseFloat(el.dataset.r).toFixed(1),
+            size: parseInt(el.style.fontSize)
+        };
+    });
+    document.getElementById('output').value = JSON.stringify(result, null, 4);
+    document.getElementById('output').select();
+}
+</script>
+</body>
+</html>

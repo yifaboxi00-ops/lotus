@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+@font-face { font-family: 'ReceiptFont'; src: url('cour.ttf') format('truetype'); font-weight: 400; }
+@font-face { font-family: 'ReceiptFont'; src: url('courbd.ttf') format('truetype'); font-weight: 700; }
+
+body {
+    margin: 0; padding: 0; width: 1024px; height: 559px;
+    background-image: url('clean.png'); background-size: 100% 100%;
+    color: rgba(255, 0, 0, 0.9);
+    font-family: 'ReceiptFont', 'Courier New', monospace;
+    overflow: hidden;
+}
+.item { position: absolute; white-space: pre; transform-origin: top left; }
+
+#date { left: 418px; top: 246px; transform: rotate(0.2deg); font-size: 14px; }
+#time { left: 418px; top: 259px; transform: rotate(0.4deg); font-size: 14px; }
+#prod1 { left: 383px; top: 279px; transform: rotate(0.0deg); font-size: 14px; }
+#prod2 { left: 383px; top: 295px; transform: rotate(0.4deg); font-size: 14px; }
+
+#price_middle { left: 447px; top: 310px; transform: rotate(0.0deg); font-size: 14px; }
+#price_1szt { left: 580px; top: 311px; transform: rotate(0.0deg); font-size: 14px; }
+#price_suma { left: 580px; top: 332px; transform: rotate(-0.2deg); font-size: 14px; }
+#price_dozap { left: 564px; top: 359px; transform: rotate(0.8deg); font-size: 16px; font-weight: bold; }
+#price_karta { left: 578px; top: 415px; transform: rotate(-0.6deg); font-size: 14px; }
+</style>
+</head>
+<body>
+    <div class="item" id="date">26-04-2026</div>
+    <div class="item" id="time">18:47</div>
+    <div class="item" id="prod1">Kingston Fury Beast Ram DDR5</div>
+    <div class="item" id="prod2">5600MHz 16GB</div>
+    
+    <div class="item" id="price_middle">120</div>
+    <div class="item" id="price_1szt">120</div>
+    <div class="item" id="price_suma">120</div>
+    <div class="item" id="price_dozap">120</div>
+    <div class="item" id="price_karta">120</div>
+</body>
+</html>
