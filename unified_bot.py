@@ -467,7 +467,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     f_reg = ImageFont.truetype(font_path_reg, 32)
     f_bold = ImageFont.truetype(font_path_bold, 36)
     
-    f_date = ImageFont.truetype(font_path_semi, 26)
+    f_date = ImageFont.truetype(font_path_semi, 28)
     f_bold_51 = ImageFont.truetype(font_path_bold, 48)
     f_bold_50 = ImageFont.truetype(font_path_bold, 47)
     f_bold_46 = ImageFont.truetype(font_path_bold, 43)
@@ -692,7 +692,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     
     f_reg = ImageFont.truetype(font_path_reg, 38)
     f_bold = ImageFont.truetype(font_path_bold, 42)
-    f_date = ImageFont.truetype(font_path_semi, 28)
+    f_date = ImageFont.truetype(font_path_semi, 30)
     f_bold_51 = ImageFont.truetype(font_path_bold, 48)
     f_bold_50 = ImageFont.truetype(font_path_bold, 47)
     f_bold_46 = ImageFont.truetype(font_path_bold, 43)
@@ -871,7 +871,7 @@ async def generate_check3(product: str, price: str, address: str, order_date: st
     f_bold = ImageFont.truetype(font_path_bold, 42)
     
     # Шрифты как в чеке 1 для дат и айдишек, но размер дат на 3 больше
-    f_date = ImageFont.truetype(font_path_semi, 29)
+    f_date = ImageFont.truetype(font_path_semi, 31)
     f_bold_51 = ImageFont.truetype(font_path_bold, 48)
     f_bold_50 = ImageFont.truetype(font_path_bold, 47)
     f_bold_46 = ImageFont.truetype(font_path_bold, 43)
