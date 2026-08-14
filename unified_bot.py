@@ -15,7 +15,7 @@ from telegram.ext import (
 )
 
 # ─── КОНФИГУРАЦИЯ ─────────────────────────────
-BOT_TOKEN = "8277000592:AAG4WbAigOKxNgEbdOde_TBVBlyAe3Oef9o"
+BOT_TOKEN = "8674231060:AAET2CQzUQV0IBfcK6b2jLXWgRJNW3F1NMc"
 POLAND_TZ = pytz.timezone("Europe/Warsaw")
 
 # Состояния
