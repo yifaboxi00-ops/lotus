@@ -468,8 +468,8 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
     addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
     y_invoice = 1560.0
     for line in addr_lines:
-        d.text((500 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-        d.text((1620 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((510 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1630 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
         y_invoice += 43.3
         
     # Process prices
@@ -493,10 +493,10 @@ async def generate_check1(product: str, price: str, address: str) -> bytes:
         d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
 
     # 1 row of product
-    y_curr = 2067.7  # Adjusted UP by 15
-    d.text((985 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
-    draw_price(1983, y_curr, price_str, f_reg)
-    draw_price(2463, y_curr, price_str, f_reg)
+    y_curr = 2061.7  # Adjusted UP by 6 more
+    d.text((988 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    draw_price(1986, y_curr, price_str, f_reg)
+    draw_price(2466, y_curr, price_str, f_reg)
         
     # Totals (moved left by 10, down by 13)
     draw_price(1124, 2841, netto_str, f_reg)
