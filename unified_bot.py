@@ -650,7 +650,7 @@ async def check1_get_product(update: Update, context: ContextTypes.DEFAULT_TYPE)
 
 async def check1_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["chk1_price"] = format_price_int(update.message.text.strip())
-    await update.message.reply_text("Введите адрес магазина (можно несколько строк, разделяя переносом строки - Shift+Enter):")
+    await update.message.reply_text("Укажите свой адрес (Что б адрес был в несколько строк используйте shift + enter):")
     return STATE_CHECK1_ADDRESS
 
 async def check1_get_address(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
