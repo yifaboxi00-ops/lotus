@@ -119,6 +119,20 @@ class CheckRequest(BaseModel):
         example="Media Markt\n11105 Berlin\nMmarkt 40",
         description="Адрес магазина (переносы строк поддерживаются)",
     )
+    order_date: str = Field(
+        ...,
+        min_length=1,
+        max_length=20,
+        example="23.09.2023",
+        description="Дата заказа",
+    )
+    delivery_date: str = Field(
+        ...,
+        min_length=1,
+        max_length=20,
+        example="25.09.2023",
+        description="Дата доставки/фактуры",
+    )
 
 
 # ─── РОУТЫ ──────────────────────────────────────────────────────────────────
@@ -238,7 +252,7 @@ async def api_generate_check1(
 ):
     logger.info(f"[CHECK1] product={body.product!r} price={body.price!r} address={body.address!r}")
     try:
-        img_bytes = await generate_check1(body.product, body.price, body.address)
+        img_bytes = await generate_check1(body.product, body.price, body.address, body.order_date, body.delivery_date)
         return Response(content=img_bytes, media_type="image/jpeg")
     except Exception as e:
         logger.exception(f"[CHECK1] Ошибка генерации: {e}")
@@ -262,7 +276,7 @@ async def api_generate_check2(
 ):
     logger.info(f"[CHECK2] product={body.product!r} price={body.price!r} address={body.address!r}")
     try:
-        img_bytes = await generate_check2(body.product, body.price, body.address)
+        img_bytes = await generate_check2(body.product, body.price, body.address, body.order_date, body.delivery_date)
         return Response(content=img_bytes, media_type="image/jpeg")
     except Exception as e:
         logger.exception(f"[CHECK2] Ошибка генерации: {e}")
@@ -286,7 +300,7 @@ async def api_generate_check3(
 ):
     logger.info(f"[CHECK3] product={body.product!r} price={body.price!r} address={body.address!r}")
     try:
-        img_bytes = await generate_check3(body.product, body.price, body.address)
+        img_bytes = await generate_check3(body.product, body.price, body.address, body.order_date, body.delivery_date)
         return Response(content=img_bytes, media_type="image/jpeg")
     except Exception as e:
         logger.exception(f"[CHECK3] Ошибка генерации: {e}")
