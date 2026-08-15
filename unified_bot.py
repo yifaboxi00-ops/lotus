@@ -702,6 +702,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     f_bold_46 = ImageFont.truetype(font_path_bold, 43)
     f_reg_32 = ImageFont.truetype(font_path_reg, 32)
     f_semi_28 = ImageFont.truetype(font_path_semi, 28)
+    f_semi_31 = ImageFont.truetype(font_path_semi, 31)
     
     text_color = (0, 0, 0, 216)
     
@@ -720,7 +721,7 @@ async def generate_check2(product: str, price: str, address: str, order_date: st
     _draw_rotated_text(txt_layer, id_3, (2223.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # Новая 5-я айдишка (совпадает с 11-значным id_3), с вращением 0.6
-    _draw_rotated_text(txt_layer, id_3, (1793.3 + GLOBAL_X_OFFSET, 1250.0 + GLOBAL_Y_OFFSET), f_semi_28, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_3, (1793.3 + GLOBAL_X_OFFSET, 1250.0 + GLOBAL_Y_OFFSET), f_semi_31, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # id_4 (7 цифр, шрифт как у товара)
     d.text((556.7 + GLOBAL_X_OFFSET, 2003.3 + GLOBAL_Y_OFFSET), id_4, font=f_reg_32, fill=text_color, stroke_width=1, stroke_fill=text_color)
