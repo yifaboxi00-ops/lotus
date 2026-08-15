@@ -489,7 +489,7 @@ async def generate_check1(product: str, price: str, address: str, order_date: st
     d.text((2196.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
     # Новая 5-я айдишка (совпадает с 11-значным id_3)
-    d.text((1786.7 + GLOBAL_X_OFFSET, 1400.0 + GLOBAL_Y_OFFSET), id_3, font=f_bold_28, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1816.7 + GLOBAL_X_OFFSET, 1400.0 + GLOBAL_Y_OFFSET), id_3, font=f_bold_28, fill=text_color, stroke_width=1, stroke_fill=text_color)
     
     # id_4 с вращением 0.6
     _draw_rotated_text(txt_layer, id_4, (750.0 + GLOBAL_X_OFFSET, 2060.0 + GLOBAL_Y_OFFSET), f_reg, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
