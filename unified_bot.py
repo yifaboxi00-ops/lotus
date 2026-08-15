@@ -902,7 +902,7 @@ async def generate_check3(product: str, price: str, address: str, order_date: st
     _draw_rotated_text(txt_layer, id_3, (2293.3 + GLOBAL_X_OFFSET, 3496.7 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     # Новая 5-я айдишка (совпадает с 11-значным id_3)
-    _draw_rotated_text(txt_layer, id_3, (1820.0 + GLOBAL_X_OFFSET, 1283.3 + GLOBAL_Y_OFFSET), f_semi_31, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_3, (1820.0 + GLOBAL_X_OFFSET, 1286.3 + GLOBAL_Y_OFFSET), f_semi_31, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
     
     _draw_rotated_text(txt_layer, id_4, (616.7 + GLOBAL_X_OFFSET, 2050.0 + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
 
