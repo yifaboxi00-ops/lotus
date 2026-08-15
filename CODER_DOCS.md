@@ -66,7 +66,9 @@ X-Api-Key: ВАШ_СЕКРЕТНЫЙ_КЛЮЧ
 {
   "product": "Apple AirPods Pro",
   "price": "499.00",
-  "address": "Media Markt\n11105 Berlin\nMmarkt 40"
+  "address": "Media Markt\n11105 Berlin\nMmarkt 40",
+  "order_date": "23.09.2023",
+  "delivery_date": "25.09.2023"
 }
 ```
 *Примечание: `address` поддерживает переносы строк `\n`.*
