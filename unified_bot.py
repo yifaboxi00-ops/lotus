@@ -20,7 +20,20 @@ POLAND_TZ = pytz.timezone("Europe/Warsaw")
 
 # Состояния
 (STATE_NOTE_NAME, STATE_NOTE_ACCOUNT, 
- STATE_RECEIPT_PRODUCT, STATE_RECEIPT_PRICE) = range(4)
+ STATE_RECEIPT_PRODUCT, STATE_RECEIPT_PRICE,
+ STATE_CHECK1_PRODUCT, STATE_CHECK1_PRICE, STATE_CHECK1_ADDRESS,
+ STATE_CHECK1_ORDER_DATE, STATE_CHECK1_DELIVERY_DATE,
+ STATE_CHECK2_PRODUCT, STATE_CHECK2_PRICE, STATE_CHECK2_ADDRESS,
+ STATE_CHECK2_ORDER_DATE, STATE_CHECK2_DELIVERY_DATE,
+ STATE_CHECK3_PRODUCT, STATE_CHECK3_PRICE, STATE_CHECK3_ADDRESS,
+ STATE_CHECK3_ORDER_DATE, STATE_CHECK3_DELIVERY_DATE) = range(19)
+
+# ==========================================
+# РУЧНАЯ КОРРЕКТИРОВКА СМЕЩЕНИЯ ДЛЯ ЧЕКОВ (Check1, Check2, Check3)
+# ==========================================
+GLOBAL_X_OFFSET = -30  # Отрицательное значение двигает текст влево, положительное - вправо
+GLOBAL_Y_OFFSET = 0    # Отрицательное значение двигает текст вверх, положительное - вниз
+# ==========================================
 
 logging.basicConfig(format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -237,8 +250,12 @@ def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.
 
     if abs(angle_deg) < 0.01:
         coords = (int(round(xy[0])), int(round(xy[1])))
-        base_img.paste(txt_layer, coords, txt_layer)
-        base_img.paste(txt_layer, coords, txt_layer)
+        if base_img.mode == 'RGBA':
+            temp = Image.new('RGBA', base_img.size, (0,0,0,0))
+            temp.paste(txt_layer, coords)
+            base_img.alpha_composite(temp)
+        else:
+            base_img.paste(txt_layer, coords, txt_layer)
         return
         
     theta_ccw = math.radians(-angle_deg)
@@ -274,7 +291,12 @@ def _draw_rotated_text(base_img, text, xy, font, fill, angle_deg, blur_radius=0.
     
     # Накладываем текст 1 раз, чтобы сохранить эффект размытия (термопечати)
     coords = (int(round(paste_x)), int(round(paste_y)))
-    base_img.paste(rotated, coords, rotated)
+    if base_img.mode == 'RGBA':
+        temp = Image.new('RGBA', base_img.size, (0,0,0,0))
+        temp.paste(rotated, coords)
+        base_img.alpha_composite(temp)
+    else:
+        base_img.paste(rotated, coords, rotated)
 
 def _draw_projected_text_layer(
     base_img: Image.Image,
@@ -429,11 +451,125 @@ async def generate_receipt(product: str, price_val: str) -> bytes:
     img.save(buf, format='JPEG', quality=95)
     return buf.getvalue()
 
+async def generate_check1(product: str, price: str, address: str, order_date: str, delivery_date: str) -> bytes:
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    import random
+    
+    img = Image.open('check1-remove.jpg').convert('RGBA')
+    txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
+    d = ImageDraw.Draw(txt_layer)
+    
+    # Load fonts
+    font_path_bold = "SF-Pro-Display-Bold.otf"
+    font_path_reg = "SF-Pro-Text-Regular.otf"
+    font_path_semi = "SF-Pro-Display-Semibold.otf"
+    
+    f_reg = ImageFont.truetype(font_path_reg, 32)
+    f_bold = ImageFont.truetype(font_path_bold, 36)
+    
+    f_date = ImageFont.truetype(font_path_semi, 28)
+    f_bold_51 = ImageFont.truetype(font_path_bold, 48)
+    f_bold_50 = ImageFont.truetype(font_path_bold, 47)
+    f_bold_46 = ImageFont.truetype(font_path_bold, 43)
+    f_semi_28 = ImageFont.truetype(font_path_semi, 28)
+    
+    # Use pure black to match the text on the left ("1 1 3344556")
+    text_color = (0, 0, 0, 216)
+    
+    # New IDs and Dates
+    id_1 = str(random.randint(10000000, 99999999)) # 8 digits
+    id_2 = str(random.randint(100000000, 999999999)) # 9 digits
+    id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    id_4 = str(random.randint(1000000, 9999999)) # 7 digits
+    
+    d.text((806.7 + GLOBAL_X_OFFSET, 1350.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1973.3 + GLOBAL_X_OFFSET, 1353.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1993.3 + GLOBAL_X_OFFSET, 1170.0 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((883.3 + GLOBAL_X_OFFSET, 1273.3 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((2196.7 + GLOBAL_X_OFFSET, 3366.7 + GLOBAL_Y_OFFSET), id_3, font=f_bold_46, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    
+    # Новая 5-я айдишка (совпадает с 11-значным id_3)
+    d.text((1816.7 + GLOBAL_X_OFFSET, 1400.0 + GLOBAL_Y_OFFSET), id_3, font=f_semi_28, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    
+    # id_4 с вращением 0.6
+    _draw_rotated_text(txt_layer, id_4, (750.0 + GLOBAL_X_OFFSET, 2060.0 + GLOBAL_Y_OFFSET), f_reg, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    # Process address
+    addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
+    y_invoice = 1560.0
+    for line in addr_lines:
+        d.text((530 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1650 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        y_invoice += 43.3
+        
+    # Process prices
+    try:
+        P = float(price.replace(',', '.'))
+    except ValueError:
+        P = 0.0
+        
+    netto = P / 1.23
+    vat = P - netto
+    
+    price_str = f"{P:.2f}".replace('.', ',') + " zł"
+    netto_str = f"{netto:.2f}".replace('.', ',') + " zł"
+    vat_str = f"{vat:.2f}".replace('.', ',') + " zł"
+    
+    def draw_price(x, y, text, font):
+        # Base width calculated for "499,00 zł" to maintain original calibration
+        base_w = d.textlength("499,00 zł", font=font)
+        w = d.textlength(text, font=font)
+        # Shift left if wider, shift right if narrower
+        d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
+
+    # 1 row of product
+    y_curr = 2055.7  # Adjusted UP by 6 more
+    d.text((993 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    draw_price(1991, y_curr, price_str, f_reg)
+    draw_price(2471, y_curr, price_str, f_reg)
+        
+    # Totals
+    draw_price(1146, 2826, netto_str, f_reg)
+    draw_price(1389, 2826, vat_str, f_reg)
+    draw_price(1646, 2826, price_str, f_reg)
+    draw_price(2388, 2779, price_str, f_bold)
+    # ========================================================
+
+    # === НОВЫЙ ТЕКСТ СНИЗУ ДЛЯ НАСТРОЙКИ КООРДИНАТ ===
+    bottom_lines = [
+        "Prosimy pamiętać, że w przypadku przesyłek częściowych otrzymają Państwo oddzielną fakturę e-mail dla każdej wysłanej paczki.",
+        "Dlatego mogą Państwo otrzymać kilka faktur dotyczących jednego zamówienia.",
+        "Punkt czasowy wystawienia faktury odpowiada dacie faktury."
+    ]
+    
+    # Меняй эти координаты для настройки
+    start_x = 530.0 
+    start_y = 3040.0
+    line_spacing = 40.0
+    
+    for i, line in enumerate(bottom_lines):
+        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    # =================================================
+
+    # Apply blur to text layer to simulate camera blur and ink bleeding
+    txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
+    
+    # Composite
+    img = Image.alpha_composite(img, txt_layer).convert('RGB')
+    
+    from io import BytesIO
+    buf = BytesIO()
+    img.save(buf, format='JPEG', quality=95)
+    return buf.getvalue()
+
 # ─── БОТ ЛОГИКА ──────────────────────────────
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     keyboard = [
         [InlineKeyboardButton("📱 Заметка iOS (IBAN)", callback_data='mode_note')],
-        [InlineKeyboardButton("🧾 Чек Media Expert", callback_data='mode_receipt')]
+        [InlineKeyboardButton("🧾 Чек Media Expert", callback_data='mode_receipt')],
+        [InlineKeyboardButton("🧾 Чек 1 (A4 MediaMarkt)", callback_data='mode_check1')],
+        [InlineKeyboardButton("🧾 Чек 2 (A4 MediaMarkt)", callback_data='mode_check2')],
+        [InlineKeyboardButton("🧾 Чек 3 (A4 MediaMarkt)", callback_data='mode_check3')]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
     
@@ -454,6 +590,15 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
     elif query.data == 'mode_receipt':
         await query.edit_message_text("🧾 *Генератор Чека*\n\nВведите название товара (до 60 символов):", parse_mode="Markdown")
         return STATE_RECEIPT_PRODUCT
+    elif query.data == 'mode_check1':
+        await query.edit_message_text("🧾 *Чек 1 (A4 MediaMarkt)*\n\nВведите название товара:", parse_mode="Markdown")
+        return STATE_CHECK1_PRODUCT
+    elif query.data == 'mode_check2':
+        await query.edit_message_text("🧾 *Чек 2 (A4 MediaMarkt)*\n\nВведите название товара:", parse_mode="Markdown")
+        return STATE_CHECK2_PRODUCT
+    elif query.data == 'mode_check3':
+        await query.edit_message_text("🧾 *Чек 3 (A4 MediaMarkt)*\n\nВведите название товара:", parse_mode="Markdown")
+        return STATE_CHECK3_PRODUCT
 
 # --- Ветка Заметки ---
 async def note_get_name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
@@ -497,6 +642,330 @@ async def receipt_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) 
     await start(update, context) # Возврат в меню
     return ConversationHandler.END
 
+# --- Ветка Чек 1 ---
+async def check1_get_product(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk1_product"] = update.message.text.strip()
+    await update.message.reply_text("Введите итоговую цену (например, 499.00):")
+    return STATE_CHECK1_PRICE
+
+async def check1_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk1_price"] = format_price_int(update.message.text.strip())
+    await update.message.reply_text("Укажите свой адрес (Что б адрес был в несколько строк используйте shift + enter):")
+    return STATE_CHECK1_ADDRESS
+
+async def check1_get_address(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk1_address"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату заказа (например, 23.09.2023):")
+    return STATE_CHECK1_ORDER_DATE
+
+async def check1_get_order_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk1_order_date"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату высылки/фактуры (например, 25.09.2023):")
+    return STATE_CHECK1_DELIVERY_DATE
+
+async def check1_get_delivery_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    delivery_date = update.message.text.strip()
+    order_date = context.user_data.get("chk1_order_date")
+    address = context.user_data.get("chk1_address")
+    price = context.user_data.get("chk1_price")
+    product = context.user_data.get("chk1_product")
+    
+    msg = await update.message.reply_text("⏳ Генерирую Чек 1 (A4)...")
+    try:
+        image_bytes = await generate_check1(product, price, address, order_date, delivery_date)
+        await update.message.reply_photo(photo=image_bytes, caption=f"✅ Готово!\nТовар: {product}\nЦена: {price} zł")
+        await msg.delete()
+    except Exception as e:
+        logger.exception("Check1 generation error")
+        await update.message.reply_text(f"❌ Ошибка: {e}")
+        
+    await start(update, context)
+    return ConversationHandler.END
+
+async def generate_check2(product: str, price: str, address: str, order_date: str, delivery_date: str) -> bytes:
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    import random
+    
+    img = Image.open('check2-remove.jpg').convert('RGBA')
+    txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
+    d = ImageDraw.Draw(txt_layer)
+    
+    font_path_bold = "SF-Pro-Display-Bold.otf"
+    font_path_reg = "SF-Pro-Text-Regular.otf"
+    font_path_semi = "SF-Pro-Display-Semibold.otf"
+    
+    f_reg = ImageFont.truetype(font_path_reg, 38)
+    f_bold = ImageFont.truetype(font_path_bold, 42)
+    f_date = ImageFont.truetype(font_path_semi, 30)
+    f_bold_51 = ImageFont.truetype(font_path_bold, 48)
+    f_bold_50 = ImageFont.truetype(font_path_bold, 47)
+    f_bold_46 = ImageFont.truetype(font_path_bold, 43)
+    f_reg_32 = ImageFont.truetype(font_path_reg, 32)
+    f_semi_28 = ImageFont.truetype(font_path_semi, 28)
+    f_semi_31 = ImageFont.truetype(font_path_semi, 31)
+    
+    text_color = (0, 0, 0, 216)
+    
+    # === ID и ДАТЫ (Новые координаты) ===
+    id_1 = str(random.randint(10000000, 99999999)) # 8 digits
+    id_2 = str(random.randint(100000000, 999999999)) # 9 digits
+    id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    id_4 = str(random.randint(1000000, 9999999)) # 7 digits
+    
+    d.text((623.3 + GLOBAL_X_OFFSET, 1187.0 + GLOBAL_Y_OFFSET), order_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((1973.3 + GLOBAL_X_OFFSET, 1190.3 + GLOBAL_Y_OFFSET), delivery_date, font=f_date, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((2046.7 + GLOBAL_X_OFFSET, 996.7 + GLOBAL_Y_OFFSET), id_1, font=f_bold_51, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    d.text((710.0 + GLOBAL_X_OFFSET, 1106.7 + GLOBAL_Y_OFFSET), id_2, font=f_bold_50, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    
+    # id_3 с вращением -0.2
+    _draw_rotated_text(txt_layer, id_3, (2223.3 + GLOBAL_X_OFFSET, 3473.3 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    # Новая 5-я айдишка (совпадает с 11-значным id_3), с вращением 0.6
+    _draw_rotated_text(txt_layer, id_3, (1793.3 + GLOBAL_X_OFFSET, 1250.0 + GLOBAL_Y_OFFSET), f_semi_31, text_color, 0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    # id_4 (7 цифр, шрифт как у товара)
+    d.text((556.7 + GLOBAL_X_OFFSET, 2003.3 + GLOBAL_Y_OFFSET), id_4, font=f_reg_32, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    # ======================================
+    
+    addr_lines = [line.strip() for line in address.split('\n') if line.strip()][:3]
+    y_invoice = 1426.7
+    for line in addr_lines:
+        d.text((306.7 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        d.text((1603.3 + GLOBAL_X_OFFSET, y_invoice + GLOBAL_Y_OFFSET), line, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+        y_invoice += 53.3
+        
+    try:
+        P = float(price.replace(',', '.'))
+    except ValueError:
+        P = 0.0
+        
+    netto = P / 1.23
+    vat = P - netto
+    
+    price_str = f"{P:.2f}".replace('.', ',') + " zł"
+    netto_str = f"{netto:.2f}".replace('.', ',') + " zł"
+    vat_str = f"{vat:.2f}".replace('.', ',') + " zł"
+    
+    def draw_price(x, y, text, font):
+        base_w = d.textlength("499,00 zł", font=font)
+        w = d.textlength(text, font=font)
+        d.text((x - (w - base_w) + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), text, font=font, fill=text_color, stroke_width=1, stroke_fill=text_color)
+
+    y_curr = 1998.7  # Moved UP by 5
+    d.text((833.3 + GLOBAL_X_OFFSET, y_curr + GLOBAL_Y_OFFSET), product, font=f_reg, fill=text_color, stroke_width=1, stroke_fill=text_color)
+    draw_price(1991.3, y_curr - 3.0, price_str, f_reg)
+    draw_price(2538.0, y_curr - 3.0, price_str, f_reg)
+        
+    draw_price(1032.0, 2866.7, netto_str, f_reg)
+    draw_price(1312.0, 2866.7, vat_str, f_reg)
+    draw_price(1593.7, 2866.7, price_str, f_reg)
+    draw_price(2450.0, 2823.3, price_str, f_bold)
+    
+    # === НОВЫЙ ТЕКСТ СНИЗУ ===
+    bottom_lines = [
+        "Prosimy pamiętać, że w przypadku przesyłek częściowych otrzymają Państwo oddzielną fakturę e-mail dla każdej wysłanej paczki.",
+        "Dlatego mogą Państwo otrzymać kilka faktur dotyczących jednego zamówienia.",
+        "Punkt czasowy wystawienia faktury odpowiada dacie faktury."
+    ]
+    
+    # Координаты для настройки текста снизу
+    start_x = 331.7 
+    start_y = 3130.0
+    line_spacing = 40.0
+    
+    for i, line in enumerate(bottom_lines):
+        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg, text_color, -0.7, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    # =================================================
+
+    txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
+    img = Image.alpha_composite(img, txt_layer).convert('RGB')
+    
+    from io import BytesIO
+    buf = BytesIO()
+    img.save(buf, format='JPEG', quality=95)
+    return buf.getvalue()
+
+# --- Ветка Чек 2 ---
+async def check2_get_product(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk2_product"] = update.message.text.strip()
+    await update.message.reply_text("Введите итоговую цену (например, 499.00):")
+    return STATE_CHECK2_PRICE
+
+async def check2_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk2_price"] = format_price_int(update.message.text.strip())
+    await update.message.reply_text("Укажите свой адрес (Что б адрес был в несколько строк используйте shift + enter):")
+    return STATE_CHECK2_ADDRESS
+
+async def check2_get_address(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk2_address"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату заказа (например, 23.09.2023):")
+    return STATE_CHECK2_ORDER_DATE
+
+async def check2_get_order_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk2_order_date"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату высылки/фактуры (например, 25.09.2023):")
+    return STATE_CHECK2_DELIVERY_DATE
+
+async def check2_get_delivery_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    delivery_date = update.message.text.strip()
+    order_date = context.user_data.get("chk2_order_date")
+    address = context.user_data.get("chk2_address")
+    price = context.user_data.get("chk2_price")
+    product = context.user_data.get("chk2_product")
+    
+    msg = await update.message.reply_text("⏳ Генерирую Чек 2...")
+    try:
+        image_bytes = await generate_check2(product, price, address, order_date, delivery_date)
+        await update.message.reply_photo(photo=image_bytes, caption=f"✅ Готово!\nТовар: {product}\nЦена: {price} zł")
+        await msg.delete()
+    except Exception as e:
+        logger.exception("Check2 generation error")
+        await update.message.reply_text(f"❌ Ошибка: {e}")
+        
+    await start(update, context)
+    return ConversationHandler.END
+
+# --- Ветка Чек 3 ---
+async def check3_get_product(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk3_product"] = update.message.text.strip()
+    await update.message.reply_text("Введите итоговую цену (например, 499.00):")
+    return STATE_CHECK3_PRICE
+
+async def check3_get_price(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk3_price"] = format_price_int(update.message.text.strip())
+    await update.message.reply_text("Укажите свой адрес (Что б адрес был в несколько строк используйте shift + enter):")
+    return STATE_CHECK3_ADDRESS
+
+async def check3_get_address(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk3_address"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату заказа (например, 23.09.2023):")
+    return STATE_CHECK3_ORDER_DATE
+
+async def check3_get_order_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    context.user_data["chk3_order_date"] = update.message.text.strip()
+    await update.message.reply_text("Введите дату высылки/фактуры (например, 25.09.2023):")
+    return STATE_CHECK3_DELIVERY_DATE
+
+async def check3_get_delivery_date(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    delivery_date = update.message.text.strip()
+    order_date = context.user_data.get("chk3_order_date")
+    address = context.user_data.get("chk3_address")
+    price = context.user_data.get("chk3_price")
+    product = context.user_data.get("chk3_product")
+    
+    msg = await update.message.reply_text("⏳ Генерирую Чек 3...")
+    try:
+        image_bytes = await generate_check3(product, price, address, order_date, delivery_date)
+        await update.message.reply_photo(photo=image_bytes, caption=f"✅ Готово!\nТовар: {product}\nЦена: {price} zł")
+        await msg.delete()
+    except Exception as e:
+        logger.exception("Check3 generation error")
+        await update.message.reply_text(f"❌ Ошибка: {e}")
+        
+    await start(update, context)
+    return ConversationHandler.END
+
+async def generate_check3(product: str, price: str, address: str, order_date: str, delivery_date: str) -> bytes:
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    
+    img = Image.open('check3-remove.jpg').convert('RGBA')
+    txt_layer = Image.new('RGBA', img.size, (255, 255, 255, 0))
+    d = ImageDraw.Draw(txt_layer)
+    
+    font_path_bold = "SF-Pro-Display-Bold.otf"
+    font_path_reg = "SF-Pro-Text-Regular.otf"
+    font_path_semi = "SF-Pro-Display-Semibold.otf"
+    
+    f_reg = ImageFont.truetype(font_path_reg, 38)
+    f_bold = ImageFont.truetype(font_path_bold, 42)
+    
+    # Шрифты как в чеке 1 для дат и айдишек, но размер дат на 3 больше
+    f_date = ImageFont.truetype(font_path_semi, 31)
+    f_bold_51 = ImageFont.truetype(font_path_bold, 48)
+    f_bold_50 = ImageFont.truetype(font_path_bold, 47)
+    f_bold_46 = ImageFont.truetype(font_path_bold, 43)
+    f_reg_32 = ImageFont.truetype(font_path_reg, 32)
+    f_semi_31 = ImageFont.truetype(font_path_semi, 31)
+    
+    text_color = (0, 0, 0, 216)
+    
+    import random
+    id_1 = str(random.randint(10000000, 99999999)) # 8 digits
+    id_2 = str(random.randint(100000000, 999999999)) # 9 digits
+    id_3 = str(random.randint(10000000000, 99999999999)) # 11 digits
+    id_4 = str(random.randint(1000000, 9999999)) # 7 digits
+
+    _draw_rotated_text(txt_layer, order_date, (680.0 + GLOBAL_X_OFFSET, 1252.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.4, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, delivery_date, (2000.0 + GLOBAL_X_OFFSET, 1232.7 + GLOBAL_Y_OFFSET), f_date, text_color, -0.6, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_1, (2106.7 + GLOBAL_X_OFFSET, 1043.3 + GLOBAL_Y_OFFSET), f_bold_51, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_2, (760.0 + GLOBAL_X_OFFSET, 1176.7 + GLOBAL_Y_OFFSET), f_bold_50, text_color, -1.0, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    _draw_rotated_text(txt_layer, id_3, (2293.3 + GLOBAL_X_OFFSET, 3496.7 + GLOBAL_Y_OFFSET), f_bold_46, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    # Новая 5-я айдишка (совпадает с 11-значным id_3)
+    _draw_rotated_text(txt_layer, id_3, (1820.0 + GLOBAL_X_OFFSET, 1288.3 + GLOBAL_Y_OFFSET), f_semi_31, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    _draw_rotated_text(txt_layer, id_4, (616.7 + GLOBAL_X_OFFSET, 2050.0 + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.2, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+
+    def draw_rot(x, y, text, font, r):
+        y += 7.0
+        _draw_rotated_text(txt_layer, text, (x + GLOBAL_X_OFFSET, y + GLOBAL_Y_OFFSET), font, text_color, r, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+
+    def draw_price_rot(x, y, text, font, r):
+        base_w = d.textlength("499,00 zł", font=font)
+        w = d.textlength(text, font=font)
+        draw_rot(x - (w - base_w), y, text, font, r)
+        
+    lines = [line.strip() for line in address.split('\n') if line.strip()]
+    while len(lines) < 3:
+        lines.append("")
+        
+    draw_rot(373.3, 1480.0, lines[0], f_reg, -0.8)
+    draw_rot(373.3, 1526.7, lines[1], f_reg, -1.0)
+    draw_rot(373.3, 1573.3, lines[2], f_reg, -0.8)
+    
+    draw_rot(1640.0, 1460.0, lines[0], f_reg, -0.6)
+    draw_rot(1640.0, 1503.3, lines[1], f_reg, -0.4)
+    draw_rot(1636.7, 1546.7, lines[2], f_reg, -0.8)
+    
+    price_val = float(price.replace(',', '.').replace(' ', ''))
+    price_str = f"{price_val:.2f}".replace('.', ',') + " zł"
+    netto = price_val / 1.23
+    vat = price_val - netto
+    netto_str = f"{netto:.2f}".replace('.', ',') + " zł"
+    vat_str = f"{vat:.2f}".replace('.', ',') + " zł"
+    
+    draw_rot(900.0, 2033.3, product, f_reg, -0.8)
+    draw_price_rot(2030.0, 2020.0, price_str, f_reg, -1.2)
+    draw_price_rot(2563.3, 2010.0, price_str, f_reg, -1.2)
+        
+    draw_price_rot(1090.3, 2890.0, netto_str, f_reg, -0.8)
+    draw_price_rot(1370.0, 2886.7, vat_str, f_reg, -0.8)
+    draw_price_rot(1648.3, 2883.3, price_str, f_reg, -0.8)
+    draw_price_rot(2470.0, 2836.7, price_str, f_bold, -1.6)
+    
+    # === ТЕКСТ СНИЗУ ===
+    bottom_lines = [
+        "Prosimy pamiętać, że w przypadku przesyłek częściowych otrzymają Państwo oddzielną fakturę e-mail dla każdej wysłanej paczki.",
+        "Dlatego mogą Państwo otrzymać kilka faktur dotyczących jednego zamówienia.",
+        "Punkt czasowy wystawienia faktury odpowiada dacie faktury."
+    ]
+    
+    # Начальные координаты для текста снизу, можно будет подстроить позже
+    start_x = 410.0 
+    start_y = 3190.0
+    line_spacing = 40.0
+    
+    for i, line in enumerate(bottom_lines):
+        _draw_rotated_text(txt_layer, line, (start_x + GLOBAL_X_OFFSET, start_y + i * line_spacing + GLOBAL_Y_OFFSET), f_reg_32, text_color, -0.8, blur_radius=0, stroke_width=1, letter_spacing=0, noise_strength=0)
+    
+    txt_layer = txt_layer.filter(ImageFilter.GaussianBlur(radius=1.6))
+    img = Image.alpha_composite(img, txt_layer).convert('RGB')
+    
+    from io import BytesIO
+    buf = BytesIO()
+    img.save(buf, format='JPEG', quality=95)
+    return buf.getvalue()
+
 async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     await update.message.reply_text("❌ Отменено.")
     return ConversationHandler.END
@@ -514,6 +983,21 @@ def main():
             STATE_NOTE_ACCOUNT: [MessageHandler(filters.TEXT & ~filters.COMMAND, note_get_account)],
             STATE_RECEIPT_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, receipt_get_product)],
             STATE_RECEIPT_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, receipt_get_price)],
+            STATE_CHECK1_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_product)],
+            STATE_CHECK1_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_price)],
+            STATE_CHECK1_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_address)],
+            STATE_CHECK1_ORDER_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_order_date)],
+            STATE_CHECK1_DELIVERY_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check1_get_delivery_date)],
+            STATE_CHECK2_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_product)],
+            STATE_CHECK2_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_price)],
+            STATE_CHECK2_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_address)],
+            STATE_CHECK2_ORDER_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_order_date)],
+            STATE_CHECK2_DELIVERY_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check2_get_delivery_date)],
+            STATE_CHECK3_PRODUCT: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_product)],
+            STATE_CHECK3_PRICE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_price)],
+            STATE_CHECK3_ADDRESS: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_address)],
+            STATE_CHECK3_ORDER_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_order_date)],
+            STATE_CHECK3_DELIVERY_DATE: [MessageHandler(filters.TEXT & ~filters.COMMAND, check3_get_delivery_date)],
         },
         fallbacks=[CommandHandler("cancel", cancel)],
     )
