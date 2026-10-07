@@ -49,9 +49,9 @@ def create_flat_receipt(product: str, price_val: str, date_str: str, time_str: s
     
     # Загрузка шрифтов
     try:
-        font_reg = ImageFont.truetype("cour.ttf", 15, layout_engine=ImageFont.Layout.BASIC)
-        font_bold = ImageFont.truetype("courbd.ttf", 16, layout_engine=ImageFont.Layout.BASIC)
-        font_logo = ImageFont.truetype("courbd.ttf", 26, layout_engine=ImageFont.Layout.BASIC)
+        font_reg = ImageFont.truetype("cour.ttf", 15)
+        font_bold = ImageFont.truetype("courbd.ttf", 16)
+        font_logo = ImageFont.truetype("courbd.ttf", 26)
     except:
         font_reg = ImageFont.load_default()
         font_bold = font_reg

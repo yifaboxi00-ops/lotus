@@ -42,9 +42,9 @@ def generate_note(name: str, account: str) -> bytes:
     
     # Загружаем оригинальные шрифты Apple (San Francisco)
     try:
-        font_time = ImageFont.truetype("SF-Pro-Display-Semibold.otf", 44, layout_engine=ImageFont.Layout.BASIC) 
-        font_name = ImageFont.truetype("SF-Pro-Display-Bold.otf", 52, layout_engine=ImageFont.Layout.BASIC)
-        font_acc  = ImageFont.truetype("SF-Pro-Text-Regular.otf", 44, layout_engine=ImageFont.Layout.BASIC) # Как в оригинале
+        font_time = ImageFont.truetype("SF-Pro-Display-Semibold.otf", 44) 
+        font_name = ImageFont.truetype("SF-Pro-Display-Bold.otf", 52)
+        font_acc  = ImageFont.truetype("SF-Pro-Text-Regular.otf", 44) # Как в оригинале
     except:
         font_time = ImageFont.load_default()
         font_name = ImageFont.load_default()

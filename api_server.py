@@ -27,7 +27,7 @@ from fastapi.responses import Response, JSONResponse
 from pydantic import BaseModel, Field
 
 # ─── Импортируем генераторы из unified_bot.py ──────────────────────────────
-from unified_bot import generate_receipt, generate_note_html, generate_check1, generate_check2, generate_check3
+from unified_bot import generate_receipt, generate_note_html
 
 # ─── КОНФИГУРАЦИЯ ──────────────────────────────────────────────────────────
 # Список разрешённых API-ключей. Добавляй новые ключи сюда или перенеси в .env
@@ -97,43 +97,6 @@ class NoteRequest(BaseModel):
         description="Номер счёта IBAN или любой номер",
     )
 
-class CheckRequest(BaseModel):
-    product: str = Field(
-        ...,
-        min_length=1,
-        max_length=60,
-        example="Apple AirPods Pro",
-        description="Название товара",
-    )
-    price: str = Field(
-        ...,
-        min_length=1,
-        max_length=20,
-        example="499.00",
-        description="Итоговая цена товара",
-    )
-    address: str = Field(
-        ...,
-        min_length=1,
-        max_length=200,
-        example="Media Markt\n11105 Berlin\nMmarkt 40",
-        description="Адрес магазина (переносы строк поддерживаются)",
-    )
-    order_date: str = Field(
-        ...,
-        min_length=1,
-        max_length=20,
-        example="23.09.2023",
-        description="Дата заказа",
-    )
-    delivery_date: str = Field(
-        ...,
-        min_length=1,
-        max_length=20,
-        example="25.09.2023",
-        description="Дата доставки/фактуры",
-    )
-
 
 # ─── РОУТЫ ──────────────────────────────────────────────────────────────────
 
@@ -147,9 +110,6 @@ async def root():
         "endpoints": {
             "receipt":  "POST /generate/receipt",
             "note":     "POST /generate/note",
-            "check1":   "POST /generate/check1",
-            "check2":   "POST /generate/check2",
-            "check3":   "POST /generate/check3",
             "health":   "GET  /health",
             "docs":     "GET  /docs",
         },
@@ -232,79 +192,6 @@ async def api_generate_note(
             f.write(traceback.format_exc())
         logger.exception(f"[NOTE] Ошибка генерации: {repr(e)}")
         raise HTTPException(status_code=500, detail=f"Ошибка генерации: {repr(e)}")
-
-
-@app.post(
-    "/generate/check1",
-    tags=["Generate"],
-    response_class=Response,
-    summary="Генерация Чека 1 (A4 MediaMarkt)",
-    responses={
-        200: {"content": {"image/jpeg": {}}, "description": "JPEG-скриншот чека"},
-        401: {"description": "Неверный или отсутствующий API-ключ"},
-        422: {"description": "Ошибка валидации параметров"},
-        500: {"description": "Ошибка генерации"},
-    },
-)
-async def api_generate_check1(
-    body: CheckRequest,
-    api_key: str = Depends(verify_api_key),
-):
-    logger.info(f"[CHECK1] product={body.product!r} price={body.price!r} address={body.address!r}")
-    try:
-        img_bytes = await generate_check1(body.product, body.price, body.address, body.order_date, body.delivery_date)
-        return Response(content=img_bytes, media_type="image/jpeg")
-    except Exception as e:
-        logger.exception(f"[CHECK1] Ошибка генерации: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка генерации: {e}")
-
-@app.post(
-    "/generate/check2",
-    tags=["Generate"],
-    response_class=Response,
-    summary="Генерация Чека 2 (A4 MediaMarkt)",
-    responses={
-        200: {"content": {"image/jpeg": {}}, "description": "JPEG-скриншот чека"},
-        401: {"description": "Неверный или отсутствующий API-ключ"},
-        422: {"description": "Ошибка валидации параметров"},
-        500: {"description": "Ошибка генерации"},
-    },
-)
-async def api_generate_check2(
-    body: CheckRequest,
-    api_key: str = Depends(verify_api_key),
-):
-    logger.info(f"[CHECK2] product={body.product!r} price={body.price!r} address={body.address!r}")
-    try:
-        img_bytes = await generate_check2(body.product, body.price, body.address, body.order_date, body.delivery_date)
-        return Response(content=img_bytes, media_type="image/jpeg")
-    except Exception as e:
-        logger.exception(f"[CHECK2] Ошибка генерации: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка генерации: {e}")
-
-@app.post(
-    "/generate/check3",
-    tags=["Generate"],
-    response_class=Response,
-    summary="Генерация Чека 3 (A4 MediaMarkt)",
-    responses={
-        200: {"content": {"image/jpeg": {}}, "description": "JPEG-скриншот чека"},
-        401: {"description": "Неверный или отсутствующий API-ключ"},
-        422: {"description": "Ошибка валидации параметров"},
-        500: {"description": "Ошибка генерации"},
-    },
-)
-async def api_generate_check3(
-    body: CheckRequest,
-    api_key: str = Depends(verify_api_key),
-):
-    logger.info(f"[CHECK3] product={body.product!r} price={body.price!r} address={body.address!r}")
-    try:
-        img_bytes = await generate_check3(body.product, body.price, body.address, body.order_date, body.delivery_date)
-        return Response(content=img_bytes, media_type="image/jpeg")
-    except Exception as e:
-        logger.exception(f"[CHECK3] Ошибка генерации: {e}")
-        raise HTTPException(status_code=500, detail=f"Ошибка генерации: {e}")
 
 
 # ─── ТОЧКА ВХОДА ─────────────────────────────────────────────────────────────
