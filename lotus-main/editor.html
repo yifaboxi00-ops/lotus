@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Редактор Чека Media Expert (v2)</title>
+<style>
+  @font-face {
+      font-family: 'Merchant Copy';
+      src: url('Merchant Copy.ttf') format('truetype');
+  }
+
+  body { 
+      background: #1e1e1e; color: #fff; font-family: sans-serif; 
+      display: flex; height: 100vh; margin: 0; padding: 0; overflow: hidden;
+  }
+  #sidebar {
+      width: 350px; background: #2a2a2a; padding: 20px; box-sizing: border-box;
+      display: flex; flex-direction: column; z-index: 10;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+  }
+  #main-area {
+      flex: 1; overflow: auto; padding: 40px; position: relative;
+      background: #111;
+  }
+  /* Обертка для правильного скролла масштабированного элемента */
+  #canvas-wrapper {
+      position: relative;
+      width: 960px; height: 1280px;
+  }
+  #canvas {
+      position: absolute; top: 0; left: 0;
+      width: 960px; height: 1280px;
+      background: url('clean.png?v=new_v2') no-repeat;
+      background-size: 100% 100%;
+      box-shadow: 0 0 20px rgba(0,0,0,0.8);
+      transform-origin: top left;
+  }
+  .drag-text {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      color: rgba(0, 0, 0, 0.9); /* Сделаем текст черным как в чеке */
+      font-family: 'Merchant Copy', monospace;
+      white-space: pre;
+      /* Убрал красные рамки */
+      border: 1px solid transparent; 
+  }
+  .drag-text:active { cursor: grabbing; }
+  .drag-text:hover { border: 1px dashed rgba(0,0,0,0.5); z-index: 999; }
+  
+  .control-group { margin-bottom: 15px; }
+  button { padding: 12px; background: #0078d7; color: white; border: none; cursor: pointer; border-radius: 4px; width: 100%; font-size: 16px;}
+  button:hover { background: #005a9e; }
+  textarea { width: 100%; height: 250px; background: #1e1e1e; color: #0f0; border: 1px solid #555; padding: 10px; font-family: monospace; box-sizing: border-box; margin-top: 10px;}
+  
+  input[type=range] { width: 100%; margin-top: 5px; cursor: ew-resize; }
+</style>
+</head>
+<body>
+
+<div id="sidebar">
+    <h2>Новый Редактор (v2)</h2>
+    <p>1. Перетаскивайте текст.<br>2. Крутите колесико мыши для наклона.<br>3. Выберите текст, чтобы изменить размер.</p>
+    
+    <div class="control-group" style="background:#333; padding:10px; border-radius:5px;">
+        <label><b>Масштаб картинки:</b> <span id="zoom-val">100%</span></label>
+        <input type="range" id="zoom-slider" min="0.3" max="2" step="0.05" value="1">
+    </div>
+    
+    <div class="control-group" style="background:#444; padding:10px; border-radius:5px;">
+        Активный элемент: <b id="active-info" style="color:yellow;">Ничего</b>
+    </div>
+
+    <div class="control-group" style="background:#555; padding:10px; border-radius:5px;">
+        <label><b>Размер шрифта:</b> <span id="size-val">24px</span></label>
+        <input type="range" id="size-slider" min="10" max="80" step="1" value="24">
+    </div>
+    
+    <div class="control-group">
+        <button onclick="exportJSON()">Получить координаты и размеры</button>
+    </div>
+    <textarea id="output" placeholder="JSON появится здесь..."></textarea>
+</div>
+
+<div id="main-area">
+    <div id="canvas-wrapper">
+        <div id="canvas"></div>
+    </div>
+</div>
+
+<script>
+// Начальные элементы
+const items = [
+    { id: 'product', text: 'Apple iPhone 15 Pro Max', size: 24, weight: 'normal', x: 100, y: 385, r: -0.6 },
+    { id: 'price_1', text: '5900.00A', size: 24, weight: 'normal', x: 763, y: 377, r: 0.2 },
+    { id: 'price_2', text: '5900.00', size: 32, weight: 'normal', x: 712, y: 541, r: -0.4 },
+    { id: 'price_3', text: '5900.00', size: 36, weight: 'normal', x: 680, y: 728, r: -0.6 }
+];
+
+const canvasWrapper = document.getElementById('canvas-wrapper');
+const canvas = document.getElementById('canvas');
+const zoomSlider = document.getElementById('zoom-slider');
+const zoomVal = document.getElementById('zoom-val');
+const sizeSlider = document.getElementById('size-slider');
+const sizeVal = document.getElementById('size-val');
+
+let currentScale = 1.0;
+let activeEl = null;
+
+// Умный зум
+zoomSlider.addEventListener('input', (e) => {
+    currentScale = parseFloat(e.target.value);
+    zoomVal.innerText = Math.round(currentScale * 100) + '%';
+    canvas.style.transform = `scale(${currentScale})`;
+    canvasWrapper.style.width = (960 * currentScale) + 'px';
+    canvasWrapper.style.height = (1280 * currentScale) + 'px';
+});
+
+// Изменение размера шрифта
+sizeSlider.addEventListener('input', (e) => {
+    if (activeEl) {
+        const newSize = e.target.value;
+        activeEl.style.fontSize = newSize + 'px';
+        sizeVal.innerText = newSize + 'px';
+    }
+});
+
+items.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'drag-text';
+    el.id = item.id;
+    el.textContent = item.text;
+    el.style.fontSize = item.size + 'px';
+    el.style.fontWeight = item.weight;
+    el.dataset.r = item.r;
+    
+    updateEl(el, item.x, item.y, item.r);
+    canvas.appendChild(el);
+    
+    el.onmousedown = function(e) {
+        if(e.button !== 0) return; 
+        
+        activeEl = el;
+        document.getElementById('active-info').innerText = el.id;
+        
+        // Обновляем ползунок размера
+        let currentSize = parseInt(el.style.fontSize) || 24;
+        sizeSlider.value = currentSize;
+        sizeVal.innerText = currentSize + 'px';
+        
+        let startX = e.clientX;
+        let startY = e.clientY;
+        let startLeft = parseFloat(el.style.left);
+        let startTop = parseFloat(el.style.top);
+        
+        document.onmousemove = function(e) {
+            let dx = (e.clientX - startX) / currentScale;
+            let dy = (e.clientY - startY) / currentScale;
+            updateEl(el, startLeft + dx, startTop + dy, parseFloat(el.dataset.r));
+        };
+        
+        document.onmouseup = function() {
+            document.onmousemove = null;
+            document.onmouseup = null;
+        };
+    };
+    
+    // Вращение
+    el.onwheel = function(e) {
+        e.preventDefault();
+        let r = parseFloat(el.dataset.r);
+        r += (e.deltaY > 0 ? 0.2 : -0.2);
+        el.dataset.r = r;
+        updateEl(el, parseFloat(el.style.left), parseFloat(el.style.top), r);
+    };
+});
+
+function updateEl(el, x, y, r) {
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.style.transform = `rotate(${r}deg)`;
+}
+
+function exportJSON() {
+    let result = {};
+    document.querySelectorAll('.drag-text').forEach(el => {
+        result[el.id] = {
+            x: parseFloat(el.style.left).toFixed(1),
+            y: parseFloat(el.style.top).toFixed(1),
+            r: parseFloat(el.dataset.r).toFixed(1),
+            size: parseInt(el.style.fontSize)
+        };
+    });
+    document.getElementById('output').value = JSON.stringify(result, null, 4);
+    document.getElementById('output').select();
+}
+</script>
+</body>
+</html>
